@@ -1,0 +1,36 @@
+name: GGUF smoke test
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Run one real CPU inference test on
+        type: choice
+        default: ubuntu-latest
+        required: true
+        options:
+          - ubuntu-latest
+          - windows-latest
+          - macos-latest
+
+permissions:
+  contents: read
+
+jobs:
+  inference:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.26.x'
+      - run: go mod download
+      - run: go mod verify
+      - run: go build -trimpath .
+      - name: Load SmolLM2, generate a reply in LlamaTTY and shut down
+        env:
+          LLAMATTY_GGUF_SMOKE: '1'
+        run: go test -count=1 -v -timeout=8m -run '^TestGGUFChat$' ./internal/tui

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="856" height="512" viewBox="0 0 856 512">
+<title>LlamaTTY / menu</title>
+<rect width="856" height="512" rx="14" fill="#100e18"/>
+<g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="16" xml:space="preserve">
+<text x="58" y="31" textLength="150" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold">    /| /|     +</text>
+<text x="248" y="31" textLength="340" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold">    __    __    ___    __  ______ </text>
+<text x="588" y="31" textLength="200" lengthAdjust="spacingAndGlyphs" fill="#e4ddff" font-weight="bold">   _____________  __</text>
+<text x="58" y="51" textLength="120" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold">   / &#39;  |  .</text>
+<text x="248" y="51" textLength="340" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold">   / /   / /   /   |  /  |/  /   |</text>
+<text x="588" y="51" textLength="210" lengthAdjust="spacingAndGlyphs" fill="#e4ddff" font-weight="bold">  /_  __/_  __/\ \/ /</text>
+<text x="58" y="71" textLength="160" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold">  ( o   |      ,</text>
+<text x="248" y="71" textLength="340" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold">  / /   / /   / /| | / /|_/ / /| |</text>
+<text x="588" y="71" textLength="200" lengthAdjust="spacingAndGlyphs" fill="#e4ddff" font-weight="bold">   / /   / /    \  /</text>
+<text x="58" y="91" textLength="160" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold">   `--. `~~~~~&#39;/</text>
+<text x="248" y="91" textLength="340" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold"> / /___/ /___/ ___ |/ /  / / ___ |</text>
+<text x="588" y="91" textLength="190" lengthAdjust="spacingAndGlyphs" fill="#e4ddff" font-weight="bold">  / /   / /     / /</text>
+<text x="58" y="111" textLength="150" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold">      | .---. |</text>
+<text x="248" y="111" textLength="340" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold">/_____/_____/_/  |_/_/  /_/_/  |_|</text>
+<text x="588" y="111" textLength="180" lengthAdjust="spacingAndGlyphs" fill="#e4ddff" font-weight="bold"> /_/   /_/     /_/</text>
+<text x="58" y="131" textLength="150" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold">      |_|   |_|</text>
+<text x="248" y="131" textLength="280" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">v0.2.0   /   llama.cpp found</text>
+<text x="38" y="151" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#8761d4">+-</text>
+<text x="58" y="151" textLength="220" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold"> Local / Context 8192 </text>
+<text x="278" y="151" textLength="360" lengthAdjust="spacingAndGlyphs" fill="#8761d4">------------------------------------</text>
+<text x="638" y="151" textLength="160" lengthAdjust="spacingAndGlyphs" fill="#a6a0be"> 127.0.0.1:8080 </text>
+<text x="798" y="151" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#8761d4">-+</text>
+<text x="38" y="171" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="68" y="171" textLength="50" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">Model</text>
+<text x="158" y="171" textLength="190" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">Qwen3-14B-Q6_K.gguf</text>
+<text x="808" y="171" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="38" y="191" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="68" y="191" textLength="60" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">Server</text>
+<text x="158" y="191" textLength="180" lengthAdjust="spacingAndGlyphs" fill="#69dfb4">Running / PID 4312</text>
+<text x="808" y="191" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="38" y="211" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="68" y="211" textLength="30" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">API</text>
+<text x="158" y="211" textLength="160" lengthAdjust="spacingAndGlyphs" fill="#69dfb4">Ready / HTTP 200</text>
+<text x="808" y="211" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="38" y="231" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#8761d4">+-</text>
+<text x="58" y="231" textLength="60" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold"> Menu </text>
+<text x="118" y="231" textLength="520" lengthAdjust="spacingAndGlyphs" fill="#8761d4">----------------------------------------------------</text>
+<text x="638" y="231" textLength="150" lengthAdjust="spacingAndGlyphs" fill="#a6a0be"> RSS 11834 MiB </text>
+<text x="788" y="231" textLength="30" lengthAdjust="spacingAndGlyphs" fill="#8761d4">--+</text>
+<text x="38" y="251" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<rect x="58" y="236" width="740" height="20" fill="#ceb5ff"/>
+<text x="58" y="251" textLength="740" lengthAdjust="spacingAndGlyphs" fill="#20172e" font-weight="bold"> &gt; [1]  Open chat                                                   chat  </text>
+<text x="808" y="251" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="38" y="271" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="58" y="271" textLength="660" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">   [2]  Choose GGUF model                                         </text>
+<text x="718" y="271" textLength="60" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">models</text>
+<text x="808" y="271" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="38" y="291" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="58" y="291" textLength="670" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">   [3]  Start API server                                           </text>
+<text x="728" y="291" textLength="50" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">start</text>
+<text x="808" y="291" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="38" y="311" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="58" y="311" textLength="680" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">   [4]  Stop API server                                             </text>
+<text x="738" y="311" textLength="40" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">stop</text>
+<text x="808" y="311" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="38" y="331" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="58" y="331" textLength="650" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">   [5]  Restart API server                                       </text>
+<text x="708" y="331" textLength="70" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">restart</text>
+<text x="808" y="331" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="38" y="351" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="58" y="351" textLength="660" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">   [6]  Check server status                                       </text>
+<text x="718" y="351" textLength="60" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">status</text>
+<text x="808" y="351" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="38" y="371" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="58" y="371" textLength="690" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">   [7]  View server log                                              </text>
+<text x="748" y="371" textLength="30" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">log</text>
+<text x="808" y="371" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="38" y="391" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="58" y="391" textLength="640" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">   [8]  Generation settings                                     </text>
+<text x="698" y="391" textLength="80" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">settings</text>
+<text x="808" y="391" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="38" y="411" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="58" y="411" textLength="660" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">   [9]  Engine setup                                              </text>
+<text x="718" y="411" textLength="60" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">engine</text>
+<text x="808" y="411" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="38" y="431" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="58" y="431" textLength="680" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">   [0]  Stop server and exit                                        </text>
+<text x="738" y="431" textLength="40" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">quit</text>
+<text x="808" y="431" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="38" y="451" textLength="780" lengthAdjust="spacingAndGlyphs" fill="#8761d4">+----------------------------------------------------------------------------+</text>
+<text x="48" y="491" textLength="520" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">Up/Down Select   Enter Open   [C] Server settings   </text>
+<text x="568" y="491" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#b394ff">&gt; </text>
+<rect x="588" y="476" width="9" height="19" fill="#a6a0be"/>
+</g>
+</svg>

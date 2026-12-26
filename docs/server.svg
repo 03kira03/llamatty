@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="856" height="512" viewBox="0 0 856 512">
+<title>LlamaTTY / server</title>
+<rect width="856" height="512" rx="14" fill="#100e18"/>
+<g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="16" xml:space="preserve">
+<text x="48" y="71" textLength="270" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold">[o]----[o]  Server settings</text>
+<text x="48" y="91" textLength="390" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">Advanced JSON   ~/.llamatty/server.json</text>
+<text x="38" y="131" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#8761d4">+-</text>
+<text x="58" y="131" textLength="170" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold"> Server / Engine </text>
+<text x="228" y="131" textLength="590" lengthAdjust="spacingAndGlyphs" fill="#8761d4">----------------------------------------------------------+</text>
+<text x="38" y="151" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<rect x="58" y="136" width="740" height="20" fill="#ceb5ff"/>
+<text x="58" y="151" textLength="740" lengthAdjust="spacingAndGlyphs" fill="#20172e" font-weight="bold">&gt; API address       http://127.0.0.1:8080                                 </text>
+<text x="808" y="151" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="38" y="171" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="58" y="171" textLength="740" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">  Context tokens    8192                                                  </text>
+<text x="808" y="171" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="38" y="191" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="58" y="191" textLength="740" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">  CPU threads       Auto                                                  </text>
+<text x="808" y="191" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="38" y="211" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="58" y="211" textLength="740" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">  GPU layers        auto                                                  </text>
+<text x="808" y="211" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="38" y="231" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="58" y="231" textLength="740" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">  KV cache / K      f16                                                   </text>
+<text x="808" y="231" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="38" y="251" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="58" y="251" textLength="740" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">  KV cache / V      f16                                                   </text>
+<text x="808" y="251" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="38" y="271" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="58" y="271" textLength="740" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">  Flash attention   auto                                                  </text>
+<text x="808" y="271" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="38" y="291" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="58" y="291" textLength="740" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">  Server mode       chat                                                  </text>
+<text x="808" y="291" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="38" y="311" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="58" y="311" textLength="740" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">  Save changes      [S]                                                   </text>
+<text x="808" y="311" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="38" y="331" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="58" y="331" textLength="740" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">  Reload JSON       [R]                                                   </text>
+<text x="808" y="331" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
+<text x="38" y="351" textLength="780" lengthAdjust="spacingAndGlyphs" fill="#8761d4">+----------------------------------------------------------------------------+</text>
+<text x="48" y="371" textLength="660" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">Host:port or URL. Remote servers receive messages and attachments.</text>
+<text x="48" y="391" textLength="430" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">LoRA 0   /   Functions 0   /   Max models 2</text>
+<text x="48" y="491" textLength="710" lengthAdjust="spacingAndGlyphs" fill="#b394ff">Up/Down Select   &lt; &gt; Change   Enter Edit   S Save   R Reload   Esc Back</text>
+</g>
+</svg>

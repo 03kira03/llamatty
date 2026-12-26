@@ -1,0 +1,17 @@
+/dist/
+/build/
+/llamatty
+/llamatty.exe
+*.test
+*.out
+*.log
+*.gguf
+*.GGUF
+/models/
+.env
+.env.*
+.DS_Store
+.idea/
+.vscode/
+__pycache__/
+*.pyc

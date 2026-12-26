@@ -1,0 +1,19 @@
+{
+  "address": "http://127.0.0.1:8080",
+  "context": 8192,
+  "threads": 0,
+  "gpu_layers": "auto",
+  "cache_type_k": "f16",
+  "cache_type_v": "f16",
+  "flash_attention": "auto",
+  "mode": "chat",
+  "kv_offload": true,
+  "lora": [],
+  "mmproj": "",
+  "max_models": 2,
+  "model_id": "",
+  "mcp_config": "",
+  "tools": [],
+  "use_api_key": false,
+  "listen_host": ""
+}
