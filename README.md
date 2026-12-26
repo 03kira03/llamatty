@@ -1,5 +1,7 @@
 # LlamaTTY
 
+[Руководство на русском](https://github.com/03kira03/llamatty/blob/main/docs/guide.ru.md)
+
 A keyboard-driven terminal interface for [llama.cpp](https://github.com/ggml-org/llama.cpp) on macOS, Linux and Windows. Choose a GGUF model, start the server and chat. Return to the menu to clear the conversation and keep the model loaded.
 
 <!-- menu:start -->
