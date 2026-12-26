@@ -9,7 +9,7 @@ A keyboard-driven terminal interface for [llama.cpp](https://github.com/ggml-org
      ( o   |      ,     / /   / /   / /| | / /|_/ / /| |   / /   / /    \  /
       `--. `~~~~~'/    / /___/ /___/ ___ |/ /  / / ___ |  / /   / /     / /
          | .---. |    /_____/_____/_/  |_/_/  /_/_/  |_| /_/   /_/     /_/
-         |_|   |_|    v0.2.0   /   llama.cpp found
+         |_|   |_|    v0.3.0   /   llama.cpp found
  +- Local / Context 8192 ------------------------------------ 127.0.0.1:8080 -+
  |  Model    Qwen3-14B-Q6_K.gguf                                              |
  |  Server   Running / PID 4312                                               |
@@ -71,6 +71,25 @@ On Apple silicon, Windows x64/ARM64 and Linux x64/ARM64, select Install, check t
 ### Run with an existing server
 
 If a trusted local `llama-server` is already listening at `127.0.0.1:8080`, just run `./llamatty` or `.\llamatty.exe`. Use `--port` to change the port. The menu detects a compatible server through `/health` and `/v1/models` and labels it **External**. You can chat immediately. Manage that process from its original terminal. To use a different address, type **C** and press **Enter**, or run `llamatty --address http://127.0.0.1:8081`. Remote hosts and HTTPS endpoints are client-only. The TUI expects a llama-server API with a health check, model list and the endpoints for the selected mode.
+
+## Model compatibility
+
+Open **2** and move the highlight with the arrow keys. The [GGUF compatibility panel](docs/compatibility.svg) reads the file on disk without starting a server or loading weights into the model runtime. Press **Enter** to select the highlighted model. For a file outside the list, press **O**, paste its path, press **Enter** to inspect and **Enter** again to select. Press **R** to rescan after replacing a file.
+
+| Model tested | GGUF architecture | Quantization | Size | Local chat on macOS ARM64 | GitHub Actions case |
+| --- | --- | --- | ---: | --- | --- |
+| [SmolLM2 135M Instruct](https://huggingface.co/lmstudio-community/SmolLM2-135M-Instruct-GGUF/blob/04f7f8a05a8e4bc208e88d11e8c9122be36c2f9b/SmolLM2-135M-Instruct-Q8_0.gguf) | `llama` | Q8_0 | 138 MiB | Passed | `smollm2` |
+| [Qwen3 0.6B](https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/blob/50968a4468ef4233ed78cd7c3de230dd1d61a56b/Qwen3-0.6B-Q4_K_M.gguf) | `qwen3` | Q4_K_M | 378 MiB | Passed | `qwen3` |
+| [Gemma 3 270M IT](https://huggingface.co/unsloth/gemma-3-270m-it-GGUF/blob/c90975dbd40c0c7b275fefaae758c3415c906238/gemma-3-270m-it-Q4_K_M.gguf) | `gemma3` | Q4_K_M | 241 MiB | Passed | `gemma3` |
+| Huihui Qwen3 14B Abliterated v2 | `qwen3` | Q6_K | 11.3 GiB | Passed with a template warning | Local only |
+
+The first three files produced streamed chat output with llama-server **b13368**, two CPU threads, zero GPU layers and a 512-token context. The 14B model ran separately with an 8192-token context and automatic GPU offload. Results apply to these files and settings. For current runner results, launch the [three-model workflow](docs/CONTRIBUTING.md#real-gguf-generation) under **Actions**. It checks generation without scoring answer quality.
+
+- **File checks passed** means the little-endian GGUF v2/v3 headers and tensor descriptors passed the local checks. The panel shows parameter count, quantization, file size, configured and trained context lengths, embedded chat template, total system RAM and configured GPU layers.
+- **Review** flags an untested chat architecture, an unknown layout, a missing template, a context above the training length or weights at least as large as system RAM. You can still select the model. The backend may supply a fallback chat template. Leave room for the KV cache and other applications. Total RAM does not measure free memory or VRAM.
+- **Cannot use this file** blocks invalid headers, detected truncation, adapters, projectors and incomplete split models. Select the first shard (`-00001-of-00002.gguf`) with all parts in the same folder. The server worker repeats file checks before starting or restarting a managed single-model server.
+
+Only a real load and request establish whether a particular llama.cpp build and device can run the model. External APIs and running routers expose model IDs without local file checks. Embeddings, reranking, vision, audio and tool use require their own compatible models and are outside the chat test.
 
 ## Controls
 
@@ -151,7 +170,7 @@ go test ./...
 go build -trimpath -o llamatty .
 ```
 
-On Windows use `go build -trimpath -o llamatty.exe .`. Default tests use simulated terminals and a local test server. No GGUF or GPU is required. To check a full chat request with a small model, run the optional [GGUF smoke test](docs/CONTRIBUTING.md#real-gguf-generation).
+On Windows use `go build -trimpath -o llamatty.exe .`. Default tests use simulated terminals, synthetic headers and a local test server. No model download or GPU is required. For real CPU generation, run the optional [GGUF smoke test](docs/CONTRIBUTING.md#real-gguf-generation).
 
 ## Project layout
 
@@ -159,7 +178,8 @@ On Windows use `go build -trimpath -o llamatty.exe .`. Default tests use simulat
 | --- | --- |
 | `main.go` | Command entry point and embedded license |
 | `internal/tui/` | Terminal screens, keyboard handling, preferences and API requests |
-| `internal/engine/` | Server discovery, installation, process control and GGUF selection |
+| `internal/engine/` | Server discovery, installation, process control and GGUF inspection |
+| `internal/testgguf/` | Synthetic files for offline compatibility checks |
 | `internal/profile/` | Profile paths, environment variables and settings storage |
 | `internal/attachment/` | Local text files and media attachments |
 | `docs/` | Guides, examples, release notes and previews |

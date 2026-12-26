@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       runner:
-        description: Run one real CPU inference test on
+        description: Run three CPU chat tests on
         type: choice
         default: ubuntu-latest
         required: true
@@ -18,6 +18,11 @@ permissions:
 
 jobs:
   inference:
+    name: ${{ matrix.model }} on ${{ inputs.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [smollm2, qwen3, gemma3]
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 12
     steps:
@@ -30,7 +35,8 @@ jobs:
       - run: go mod download
       - run: go mod verify
       - run: go build -trimpath .
-      - name: Load SmolLM2, generate a reply in LlamaTTY and shut down
+      - name: Check GGUF, stream a reply in LlamaTTY and shut down
         env:
           LLAMATTY_GGUF_SMOKE: '1'
+          LLAMATTY_GGUF_CASE: ${{ matrix.model }}
         run: go test -count=1 -v -timeout=8m -run '^TestGGUFChat$' ./internal/tui

@@ -20,14 +20,37 @@ import (
 	"github.com/gdamore/tcell/v2"
 )
 
-// Test-only fixture. Neither normal tests nor the application download models.
-func downloadSmokeModel(t *testing.T, dir string) string {
+// These downloads are only available in the opt-in test binary.
+type smokeModel struct {
+	id, arch, repo, file, revision, digest string
+	size                                   int64
+}
+
+var smokeModels = []smokeModel{
+	{
+		id: "smollm2", arch: "llama", size: 144811072,
+		repo: "lmstudio-community/SmolLM2-135M-Instruct-GGUF", file: "SmolLM2-135M-Instruct-Q8_0.gguf",
+		revision: "04f7f8a05a8e4bc208e88d11e8c9122be36c2f9b",
+		digest:   "40f7094960b6ede829145d102ca79451b364b27d9d8694d4406e002024cff357",
+	},
+	{
+		id: "qwen3", arch: "qwen3", size: 396705472,
+		repo: "unsloth/Qwen3-0.6B-GGUF", file: "Qwen3-0.6B-Q4_K_M.gguf",
+		revision: "50968a4468ef4233ed78cd7c3de230dd1d61a56b",
+		digest:   "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+	},
+	{
+		id: "gemma3", arch: "gemma3", size: 253115424,
+		repo: "unsloth/gemma-3-270m-it-GGUF", file: "gemma-3-270m-it-Q4_K_M.gguf",
+		revision: "c90975dbd40c0c7b275fefaae758c3415c906238",
+		digest:   "b1baabd6b729e4041822220d3e648e00d99cac5df86b10dffb77bcccf0688e39",
+	},
+}
+
+func downloadSmokeModel(t *testing.T, dir string, m smokeModel) string {
 	t.Helper()
-	const file = "SmolLM2-135M-Instruct-Q8_0.gguf"
-	const revision = "04f7f8a05a8e4bc208e88d11e8c9122be36c2f9b"
-	const size = 144811072
-	const digest = "40f7094960b6ede829145d102ca79451b364b27d9d8694d4406e002024cff357"
-	const url = "https://huggingface.co/lmstudio-community/SmolLM2-135M-Instruct-GGUF/resolve/" + revision + "/" + file
+	url := "https://huggingface.co/" + m.repo + "/resolve/" + m.revision + "/" + m.file
+	file, size, digest := m.file, m.size, m.digest
 	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Minute)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
@@ -71,19 +94,40 @@ func TestGGUFChat(t *testing.T) {
 	if _, _, ok := engine.PackageInfo(); !ok {
 		t.Fatalf("no pinned server for %s", engine.Platform)
 	}
-	a, screen := testApp(t)
+	selected := os.Getenv("LLAMATTY_GGUF_CASE")
+	var cases []smokeModel
+	for _, m := range smokeModels {
+		if selected == "" || selected == m.id {
+			cases = append(cases, m)
+		}
+	}
+	if len(cases) == 0 {
+		t.Fatalf("unknown LLAMATTY_GGUF_CASE %q", selected)
+	}
 	home := t.TempDir()
 	exe, err := engine.Install(t.Context(), home, func(string) {})
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Logf("Verified llama-server %s on %s", engine.Build, engine.Platform)
-	model := downloadSmokeModel(t, home)
+	for _, m := range cases {
+		t.Run(m.id, func(t *testing.T) { runSmokeChat(t, exe, m) })
+	}
+}
+
+func runSmokeChat(t *testing.T, exe string, m smokeModel) {
+	a, screen := testApp(t)
+	model := downloadSmokeModel(t, t.TempDir(), m)
+	info, err := engine.InspectGGUF(model)
+	if err != nil || info.Arch != m.arch || !info.ChatTemplate {
+		t.Fatalf("expected %s chat model, got %+v (%v)", m.arch, info, err)
+	}
+	t.Logf("Model check: %+v", info)
 	settings := defaultRuntime()
 	settings.Address = fmt.Sprintf("http://127.0.0.1:%d", freePort(t))
 	settings.Context, settings.Threads, settings.Layers = 512, 2, "0"
 	a.setRuntime(settings, nil)
-	a.cfg.server, a.cfg.model = exe, model
+	a.cfg.server, a.cfg.modelsDir = exe, filepath.Dir(model)
 	a.generation.Temp, a.generation.Limit, a.tuned = 0, 24, true
 
 	ctx, cancel := context.WithTimeout(t.Context(), 90*time.Second)
@@ -108,6 +152,19 @@ func TestGGUFChat(t *testing.T) {
 		typeText(a, command)
 		press(a, tcell.KeyEnter)
 		wait()
+	}
+	menu("2")
+	if a.view != modelView {
+		t.Fatal("model picker did not open")
+	}
+	a.draw()
+	if !strings.Contains(snapshot(screen), m.arch) {
+		t.Fatal(snapshot(screen))
+	}
+	press(a, tcell.KeyEnter)
+	wait()
+	if a.view != menuView || a.cfg.model != model {
+		t.Fatal("model selection failed", a.notice)
 	}
 	menu("3")
 	for a.state.pid > 0 && !a.state.ready {

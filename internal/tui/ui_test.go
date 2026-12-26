@@ -18,6 +18,7 @@ import (
 
 	"llamatty/internal/attachment"
 	"llamatty/internal/engine"
+	"llamatty/internal/testgguf"
 
 	"github.com/gdamore/tcell/v2"
 )
@@ -101,10 +102,15 @@ func TestMenu(t *testing.T) {
 		t.Fatal(a.view)
 	}
 	model := filepath.Join(a.cfg.modelsDir, "sample file.gguf")
-	if err := os.WriteFile(model, nil, 0600); err != nil {
+	if err := os.WriteFile(model, testgguf.File("llama", 0, 1), 0600); err != nil {
 		t.Fatal(err)
 	}
 	typeText(a, model)
+	press(a, tcell.KeyEnter)
+	a.draw()
+	if a.view != modelView || a.cfg.model != "" || !strings.Contains(snapshot(s), "GGUF compatibility") {
+		t.Fatal("manual path skipped preview", snapshot(s))
+	}
 	press(a, tcell.KeyEnter)
 	if a.cfg.model != model {
 		t.Fatal(a.cfg.model)

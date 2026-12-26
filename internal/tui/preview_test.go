@@ -11,6 +11,8 @@ import (
 	"strings"
 	"testing"
 
+	"llamatty/internal/engine"
+
 	"github.com/gdamore/tcell/v2"
 )
 
@@ -61,6 +63,15 @@ func TestReadmeMenu(t *testing.T) {
 	a.openEngine()
 	a.draw()
 	savePreview(t, s, "setup")
+	a.view = modelView
+	a.cfg.modelsDir = "~/.llamatty/models"
+	a.files = []string{"Qwen3-0.6B-Q4_K_M.gguf", "SmolLM2-135M-Instruct-Q8_0.gguf", "gemma-3-270m-it-Q4_K_M.gguf"}
+	a.check = modelCheck{path: a.files[0], ram: 32 << 30, info: engine.GGUFInfo{
+		Arch: "qwen3", Quant: "Q4_K_M", Version: 3, Parameters: 596049920,
+		Bytes: 396705472, Context: 40960, ChatTemplate: true, Parts: 1,
+	}}
+	a.draw()
+	savePreview(t, s, "compatibility")
 }
 
 func savePreview(t *testing.T, s tcell.SimulationScreen, name string) {

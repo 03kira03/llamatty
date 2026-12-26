@@ -287,9 +287,15 @@ func (a *app) picker(w, h int) {
 	if a.view == pathView {
 		a.put(2, 4, w-4, text, "Enter the full path to a .gguf file")
 		a.inline(2, 6, w-4, "> ")
-		a.put(2, h-1, w-4, purple, "Enter  Select    Esc  Cancel")
+		a.put(2, h-1, w-4, purple, "Enter  Inspect    Esc  Cancel")
 	} else {
 		a.page = h - 6
+		if len(a.files) > 0 {
+			a.page -= 9
+			if a.modelIndex < len(a.files) {
+				a.compatibility(w, h, a.inspect(a.files[a.modelIndex]))
+			}
+		}
 		first := max(0, a.modelIndex-a.page+1)
 		for i := first; i <= len(a.files) && i < first+a.page; i++ {
 			name := "+  Open a GGUF file by path"
@@ -309,7 +315,11 @@ func (a *app) picker(w, h int) {
 			a.put(2, 6, w-4, muted, "No models found in this directory.")
 			a.put(2, 7, w-4, muted, "Press Enter to open a local file.")
 		}
-		a.put(2, h-1, w-4, purple, "Up/Down  R Scan  O Open  Esc Back")
+		hint := "Up/Down  Enter Select  R Scan  O Open  Esc Back"
+		if w < 53 {
+			hint = "Enter Select  R Scan  O Open  Esc"
+		}
+		a.put(2, h-1, w-4, purple, hint)
 	}
 	a.put(2, h-2, w-4, amber, a.notice)
 }

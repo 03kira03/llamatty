@@ -17,7 +17,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 TARGETS = {"darwin": "macos", "linux": "linux", "windows": "windows"}
-DOCS = ("README.md", "LICENSE", "docs/NOTICE", "docs/menu.svg",
+DOCS = ("README.md", "LICENSE", "docs/NOTICE", "docs/menu.svg", "docs/compatibility.svg",
         "docs/server.svg", "docs/setup.svg", "docs/generation.svg",
         "docs/server.example.json", "docs/advanced.md",
         "docs/CONTRIBUTING.md", "docs/CHANGELOG.md", "docs/SECURITY.md")

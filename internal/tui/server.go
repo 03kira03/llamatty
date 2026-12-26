@@ -227,6 +227,13 @@ func (b *server) action(ctx context.Context, c config, key string) (health, erro
 	if key == "start" && h.pid != 0 {
 		return h, errors.New("already running. Use Restart (5).")
 	}
+	// Recheck before stopping a working process, including for --model
+	// and the auto-selected first GGUF. Router models belong to llama.cpp.
+	if key != "stop" && c.runtime.Mode != "router" && c.model != "" {
+		if _, err := engine.InspectGGUF(c.model); err != nil {
+			return h, fmt.Errorf("Choose another model (2): %w", err)
+		}
+	}
 	if key != "start" {
 		b.stop()
 	}

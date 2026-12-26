@@ -26,13 +26,23 @@ go test ./internal/tui -run '^TestReadmeMenu$' -count=1 -update-previews
 
 ### Real GGUF generation
 
-On GitHub, open **Actions → GGUF smoke test → Run workflow** and select one runner. The default is Ubuntu. This workflow only runs on request. For a local run on a supported platform, use the following command in a POSIX shell.
+Open **Actions → GGUF smoke test → Run workflow** and choose Ubuntu, macOS or Windows. Each manual run starts three independent CPU jobs on the selected OS. An error in one job leaves the other two running. Branch pushes and pull requests run offline fixture tests only.
+
+For all three cases on a supported platform, use a POSIX shell.
 
 ```sh
-LLAMATTY_GGUF_SMOKE=1 go test -count=1 -v -timeout=8m -run '^TestGGUFChat$' ./internal/tui
+LLAMATTY_GGUF_SMOKE=1 go test -count=1 -v -timeout=16m -run '^TestGGUFChat$' ./internal/tui
 ```
 
-The test downloads the pinned llama-server archive and [SmolLM2-135M-Instruct Q8_0](https://huggingface.co/lmstudio-community/SmolLM2-135M-Instruct-GGUF/blob/04f7f8a05a8e4bc208e88d11e8c9122be36c2f9b/SmolLM2-135M-Instruct-Q8_0.gguf) (145 MB). It checks both SHA-256 digests and uses temporary directories. The simulated terminal starts a real server on loopback with two CPU threads, opens chat, checks for a nonempty streamed reply, clears the chat and stops the server. It checks the inference path without grading the model's answer.
+For just one model, set `LLAMATTY_GGUF_CASE` to `smollm2`, `qwen3` or `gemma3` in the same command.
+
+```sh
+LLAMATTY_GGUF_CASE=qwen3 LLAMATTY_GGUF_SMOKE=1 go test -count=1 -v -timeout=8m -run '^TestGGUFChat$' ./internal/tui
+```
+
+The [three pinned GGUFs](../README.md#model-compatibility) total about 795 MB plus the engine archive. The test verifies file lengths and SHA-256 digests and keeps downloads in temporary directories. It checks each architecture and embedded template, selects the file in a simulated terminal, starts a loopback server and requires nonempty streamed assistant output. It then verifies chat cleanup and server shutdown. This measures basic text generation only. No local user model or chat history is uploaded.
+
+When changing the matrix, keep the case IDs in `.github/workflows/gguf.yml` and `internal/tui/gguf_live_test.go` in sync. Record the exact file and runner used for new results in the README.
 
 ### Manual checks
 
@@ -58,4 +68,4 @@ The script compiles macOS builds with cgo and Linux and Windows builds with cgo 
 
 ## GitHub releases
 
-Maintain the version in `internal/tui/cli.go` and update `docs/CHANGELOG.md` before tagging. Push a matching tag such as `v0.2.0` to run the test matrix and create a draft release using [GitHub CLI](https://cli.github.com/manual/gh_release_create). Review the six binary archives, matching source ZIP, SHA-256 manifest and release notes before publishing. Distribute the source ZIP alongside the binaries. Branch pushes and pull requests run the tests only. Never commit model files or server binaries.
+Maintain the version in `internal/tui/cli.go` and update `docs/CHANGELOG.md` before tagging. Push a matching tag such as `v0.3.0` to run the test matrix and create a draft release using [GitHub CLI](https://cli.github.com/manual/gh_release_create). Review the six binary archives, matching source ZIP, SHA-256 manifest and release notes before publishing. Distribute the source ZIP alongside the binaries. Branch pushes and pull requests run the tests only. Never commit model files or server binaries.

@@ -70,5 +70,27 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          sed '/^## LlamaTTY /,$d' docs/CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           gh release create "$RELEASE_TAG" dist/*.tar.gz dist/*.zip dist/SHA256SUMS \
-            --draft --verify-tag --title "LlamaTTY $RELEASE_TAG" --notes-file docs/CHANGELOG.md
+            --draft --verify-tag --title "LlamaTTY $RELEASE_TAG" --notes-file "$RUNNER_TEMP/notes.md"
+      - name: Check the files attached to the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess
+
+          base = "repos/" + os.environ["GITHUB_REPOSITORY"] + "/releases"
+          releases = json.loads(subprocess.check_output(["gh", "api", base]))
+          draft = next(r for r in releases if r["tag_name"] == os.environ["RELEASE_TAG"] and r["draft"])
+          expected = {p.name: p for p in pathlib.Path("dist").iterdir() if p.is_file()}
+          if len(expected) != 8 or {a["name"] for a in draft["assets"]} != set(expected):
+              raise SystemExit("Expected six binaries, source archive and SHA256SUMS")
+          for asset in draft["assets"]:
+              name = asset["name"]
+              data = subprocess.check_output(["gh", "api", base + "/assets/" + str(asset["id"]),
+                                              "-H", "Accept: application/octet-stream"])
+              if data != expected[name].read_bytes():
+                  raise SystemExit("Upload mismatch for " + name)
+              print(hashlib.sha256(data).hexdigest(), name)
+          PY

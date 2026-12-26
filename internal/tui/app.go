@@ -67,6 +67,7 @@ type app struct {
 	view                              view
 	menuIndex, modelIndex, slashIndex int
 	files                             []string
+	check                             modelCheck
 	input                             editor
 	notice                            string
 	busy                              string
@@ -109,13 +110,14 @@ func newApp(s tcell.Screen, c config) *app {
 }
 
 func (a *app) scan() {
+	a.check = modelCheck{}
+	a.modelIndex = 0
 	files, err := engine.Models(a.cfg.modelsDir)
 	a.files = files
 	if err != nil {
 		a.notice = err.Error()
 		return
 	}
-	a.modelIndex = 0
 	if a.cfg.model != "" {
 		for i, file := range files {
 			if file == a.cfg.model {
@@ -456,9 +458,18 @@ func (a *app) key(k *tcell.EventKey) {
 				a.notice = err.Error()
 				return
 			}
-			a.cfg.model = p
-			a.cfg.modelsDir = filepath.Dir(p)
-			a.back()
+			a.input.clear()
+			a.view = modelView
+			a.check = modelCheck{}
+			a.notice = ""
+			for i, file := range a.files {
+				if file == p {
+					a.modelIndex = i
+					return
+				}
+			}
+			a.files = append(a.files, p)
+			a.modelIndex = len(a.files) - 1
 			return
 		}
 		a.input.key(k)
@@ -504,7 +515,12 @@ func (a *app) key(k *tcell.EventKey) {
 		switch key {
 		case tcell.KeyEnter:
 			if a.modelIndex < len(a.files) {
-				a.cfg.model = a.files[a.modelIndex]
+				path := a.files[a.modelIndex]
+				if a.inspect(path).err != nil {
+					return
+				}
+				a.cfg.model = path
+				a.cfg.modelsDir = filepath.Dir(path)
 				a.back()
 			} else {
 				a.view = pathView
@@ -521,6 +537,7 @@ func (a *app) key(k *tcell.EventKey) {
 		case tcell.KeyRune:
 			switch k.Rune() {
 			case 'r', 'R':
+				a.notice = ""
 				a.scan()
 			case 'o', 'O':
 				a.view = pathView

@@ -16,6 +16,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"llamatty/internal/testgguf"
 )
 
 // Re-exec the test binary as a loopback-only fake backend. No GGUF or GPU needed.
@@ -105,7 +107,7 @@ func TestManagedLifecycle(t *testing.T) {
 		t.Fatal(err)
 	}
 	c := config{server: serverBin, port: freePort(t), model: filepath.Join(t.TempDir(), "test model.gguf"), contextSize: 8192}
-	if err = os.WriteFile(c.model, nil, 0600); err != nil {
+	if err = os.WriteFile(c.model, testgguf.File("llama", 0, 1), 0600); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("TUI_TEST_MODEL", c.model)
@@ -125,6 +127,15 @@ func TestManagedLifecycle(t *testing.T) {
 		t.Fatal("chat restarted server")
 	}
 	old := b.proc
+	if err = os.WriteFile(c.model, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if state, err := b.action(t.Context(), c, "restart"); err == nil || state.pid != h.pid || b.proc != old || !b.check(t.Context()).ready {
+		t.Fatal("invalid replacement stopped the working server", err, state)
+	}
+	if err = os.WriteFile(c.model, testgguf.File("llama", 0, 1), 0600); err != nil {
+		t.Fatal(err)
+	}
 	awaitReady(t, b, c, "restart")
 	if old == b.proc {
 		t.Fatal("did not restart")
