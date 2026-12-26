@@ -115,9 +115,43 @@ func TestGGUFChat(t *testing.T) {
 	}
 }
 
+// Exercise a different local library layout for each real GGUF, without
+// requiring other model managers or touching their actual caches.
+func smokeLibrary(t *testing.T, home string, m smokeModel) (string, string) {
+	t.Helper()
+	var dir, source string
+	switch m.id {
+	case "smollm2":
+		dir = filepath.Join(home, ".lmstudio", "models", filepath.FromSlash(m.repo))
+		source = "LM Studio"
+	case "gemma3":
+		dir = filepath.Join(os.Getenv("HF_HUB_CACHE"), "models--"+strings.ReplaceAll(m.repo, "/", "--"), "snapshots", m.revision)
+		source = "Hugging Face"
+	case "qwen3":
+		root := os.Getenv("OLLAMA_MODELS")
+		dir = filepath.Join(root, "blobs")
+		source = "Ollama"
+		writeManifest(t, root, m.id, m.digest)
+	default:
+		t.Fatal("missing test layout for " + m.id)
+	}
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	path := downloadSmokeModel(t, dir, m)
+	if source == "Ollama" {
+		blob := filepath.Join(dir, "sha256-"+m.digest)
+		if err := os.Rename(path, blob); err != nil {
+			t.Fatal(err)
+		}
+		path = blob
+	}
+	return path, source
+}
+
 func runSmokeChat(t *testing.T, exe string, m smokeModel) {
 	a, screen := testApp(t)
-	model := downloadSmokeModel(t, t.TempDir(), m)
+	model, source := smokeLibrary(t, a.home, m)
 	info, err := engine.InspectGGUF(model)
 	if err != nil || info.Arch != m.arch || !info.ChatTemplate {
 		t.Fatalf("expected %s chat model, got %+v (%v)", m.arch, info, err)
@@ -127,7 +161,7 @@ func runSmokeChat(t *testing.T, exe string, m smokeModel) {
 	settings.Address = fmt.Sprintf("http://127.0.0.1:%d", freePort(t))
 	settings.Context, settings.Threads, settings.Layers = 512, 2, "0"
 	a.setRuntime(settings, nil)
-	a.cfg.server, a.cfg.modelsDir = exe, filepath.Dir(model)
+	a.cfg.server = exe
 	a.generation.Temp, a.generation.Limit, a.tuned = 0, 24, true
 
 	ctx, cancel := context.WithTimeout(t.Context(), 90*time.Second)
@@ -154,10 +188,12 @@ func runSmokeChat(t *testing.T, exe string, m smokeModel) {
 		wait()
 	}
 	menu("2")
-	if a.view != modelView {
-		t.Fatal("model picker did not open")
+	waitForScan(t, a)
+	if a.view != modelView || len(a.files) != 1 || a.files[0].Source != source {
+		t.Fatalf("expected a model from %s: %+v", source, a.files)
 	}
 	a.draw()
+	t.Logf("Discovered %s via %s", a.files[0].Name, source)
 	if !strings.Contains(snapshot(screen), m.arch) {
 		t.Fatal(snapshot(screen))
 	}

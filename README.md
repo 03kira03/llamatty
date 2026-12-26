@@ -1,6 +1,6 @@
 # LlamaTTY
 
-[Руководство на русском](https://github.com/03kira03/llamatty/blob/main/docs/guide.ru.md)
+[Руководство на русском](docs/guide.ru.md)
 
 A keyboard-driven terminal interface for [llama.cpp](https://github.com/ggml-org/llama.cpp) on macOS, Linux and Windows. Choose a GGUF model, start the server and chat. Return to the menu to clear the conversation and keep the model loaded.
 
@@ -11,7 +11,7 @@ A keyboard-driven terminal interface for [llama.cpp](https://github.com/ggml-org
      ( o   |      ,     / /   / /   / /| | / /|_/ / /| |   / /   / /    \  /
       `--. `~~~~~'/    / /___/ /___/ ___ |/ /  / / ___ |  / /   / /     / /
          | .---. |    /_____/_____/_/  |_/_/  /_/_/  |_| /_/   /_/     /_/
-         |_|   |_|    v0.3.0   /   llama.cpp found
+         |_|   |_|    v0.4.0   /   llama.cpp found
  +- Local / Context 8192 ------------------------------------ 127.0.0.1:8080 -+
  |  Model    Qwen3-14B-Q6_K.gguf                                              |
  |  Server   Running / PID 4312                                               |
@@ -39,7 +39,7 @@ A keyboard-driven terminal interface for [llama.cpp](https://github.com/ggml-org
 
 1. Extract the **LlamaTTY** archive for your system from this repository's GitHub Releases, or [build it from source](#build-from-source).
 2. Run `llamatty` from the extracted directory. It looks for **llama-server**, the executable built by llama.cpp. If no engine or compatible running API is found, the [setup screen](docs/setup.svg) offers an installation, a file or directory picker, a rescan and a way to skip.
-3. Put a local **GGUF** chat model in `~/.llamatty/models` or select one with **2** then **O**. The TUI never downloads a model.
+3. Open **2 → Enter** to browse the [model library](#model-library). LlamaTTY finds local GGUFs from Ollama, LM Studio and Hugging Face. Press **F → A** to add a folder, or **O** to open one file. The TUI never downloads a model.
 
 | System | Archive suffix |
 | --- | --- |
@@ -74,6 +74,27 @@ On Apple silicon, Windows x64/ARM64 and Linux x64/ARM64, select Install, check t
 
 If a trusted local `llama-server` is already listening at `127.0.0.1:8080`, just run `./llamatty` or `.\llamatty.exe`. Use `--port` to change the port. The menu detects a compatible server through `/health` and `/v1/models` and labels it **External**. You can chat immediately. Manage that process from its original terminal. To use a different address, type **C** and press **Enter**, or run `llamatty --address http://127.0.0.1:8081`. Remote hosts and HTTPS endpoints are client-only. The TUI expects a llama-server API with a health check, model list and the endpoints for the selected mode.
 
+## Model library
+
+LlamaTTY searches local folders in the background on startup and when you open **2 → Enter**. The [model picker](docs/compatibility.svg) shows the source, the model name and the selected folder. Press **R** to rescan after a download. The server opens the original file in place. The other applications can stay closed.
+
+| Source | Locations and formats |
+| --- | --- |
+| Local | `~/.llamatty/models` by default, plus saved folders and their subfolders |
+| [Ollama](https://docs.ollama.com/faq#where-are-models-stored) | `OLLAMA_MODELS` or `~/.ollama/models`, also the Linux service directory `/usr/share/ollama/.ollama/models` by default. Local manifests supply names such as `qwen3:4b`. Only GGUF model layers are used |
+| [LM Studio](https://lmstudio.ai/docs/app/advanced/import-model) | `~/.lmstudio/models` and the older `~/.cache/lm-studio/models` |
+| [Hugging Face](https://huggingface.co/docs/huggingface_hub/guides/manage-cache) | GGUF snapshots in `~/.cache/huggingface/hub`. Honors `HF_HUB_CACHE`, `HUGGINGFACE_HUB_CACHE`, `HF_HOME` and `XDG_CACHE_HOME` in that order |
+
+**Manage folders.** Stop a managed single-model server first. Open **2 → Enter → F**, press **A**, paste a folder path and press **Enter**. Repeat for other drives or custom caches. For a relocated Ollama store, add the parent of `manifests` and `blobs`. To unlink a saved folder, select it and press **D → Y**. Press **Esc** to refresh the picker. LlamaTTY saves paths in `folders.json` in your profile. Unlinking never deletes files. A file may still be visible through another root.
+
+For one session you can supply multiple search roots on the command line.
+
+```sh
+./llamatty --models-dir "$HOME/Models" --models-dir "/Volumes/SSD/LLMs"
+```
+
+Search includes nested directories, links to files and links used as search roots. Directory links inside a tree are skipped to avoid cycles. Multiple paths to the same file appear once. Separate files with the same name remain selectable. Only the first shard of a split model is listed. Ollama templates, settings and adapters are not imported. Cloud-only models, MLX weights and Safetensors require another runtime or conversion.
+
 ## Model compatibility
 
 Open **2** and move the highlight with the arrow keys. The [GGUF compatibility panel](docs/compatibility.svg) reads the file on disk without starting a server or loading weights into the model runtime. Press **Enter** to select the highlighted model. For a file outside the list, press **O**, paste its path, press **Enter** to inspect and **Enter** again to select. Press **R** to rescan after replacing a file.
@@ -98,7 +119,7 @@ Only a real load and request establish whether a particular llama.cpp build and 
 | Menu | Action |
 | --- | --- |
 | `1` or `chat` | Open chat on the running server |
-| `2` or `models` | Choose a GGUF. Press **O** for a path or **R** to rescan |
+| `2` or `models` | Choose a GGUF. **F** manages folders, **O** opens a file and **R** rescans |
 | `3` / `4` / `5` | Start / stop / restart a managed server |
 | `6` or `status` | Refresh process and API status |
 | `7` or `log` | View the managed server's log. **Esc** returns to the menu |
@@ -137,7 +158,7 @@ New installations use `~/.llamatty`. If you already have `~/.llama-tui` and the 
 | Flag | Default |
 | --- | --- |
 | `--server` | `LLAMATTY_SERVER` or automatic discovery |
-| `--models-dir` | `LLAMATTY_MODELS` or `~/.llamatty/models` under your home directory |
+| `--models-dir` | Repeatable. Replaces `LLAMATTY_MODELS` or the default `~/.llamatty/models`. Separate environment paths with `:` on macOS/Linux or `;` on Windows |
 | `--model` | Select one file and use its parent directory. Otherwise the first discovered GGUF is selected |
 | `--ctx` | Configured context size, initially 8192 tokens |
 | `--address` | Configured API address, initially `http://127.0.0.1:8080` |
@@ -145,7 +166,7 @@ New installations use `~/.llamatty`. If you already have `~/.llama-tui` and the 
 | `--version` | Show version and target architecture |
 | `--license` | Print the license and attribution without opening the TUI |
 
-Model discovery scans one directory. For a split model, select the first shard. Use `--help` for current options.
+Saved folders and automatic sources are included alongside the command-line roots. The llama.cpp router uses only the primary folder (the first `--models-dir` or the parent of `--model`). With a running router or external server, **2** displays API model IDs. Use `--help` for current options.
 
 ## Local data and network
 

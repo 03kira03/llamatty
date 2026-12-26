@@ -18,7 +18,7 @@ go build -trimpath .
 
 Format changed Go files with `gofmt`. Where supported, run `go test -race ./...`. Default tests do not require a model. To download and verify all pinned upstream archives in temporary directories, opt in with `LLAMATTY_VERIFY_RELEASES=1 go test -timeout 6m -run '^TestUpstreamArchives$' ./internal/engine`. Recheck every digest and test each supported platform when updating the engine build.
 
-After a UI change, regenerate the README's ASCII menu and the color previews from the simulated 80 × 24 terminal. Run this command from the repository root and review the diff.
+After a UI change, regenerate the ASCII menu in both the README and the Russian guide and the color previews from the simulated 80 × 24 terminal. Run this command from the repository root and review the diff.
 
 ```sh
 go test ./internal/tui -run '^TestReadmeMenu$' -count=1 -update-previews
@@ -40,7 +40,7 @@ For just one model, set `LLAMATTY_GGUF_CASE` to `smollm2`, `qwen3` or `gemma3` i
 LLAMATTY_GGUF_CASE=qwen3 LLAMATTY_GGUF_SMOKE=1 go test -count=1 -v -timeout=8m -run '^TestGGUFChat$' ./internal/tui
 ```
 
-The [three pinned GGUFs](../README.md#model-compatibility) total about 795 MB plus the engine archive. The test verifies file lengths and SHA-256 digests and keeps downloads in temporary directories. It checks each architecture and embedded template, selects the file in a simulated terminal, starts a loopback server and requires nonempty streamed assistant output. It then verifies chat cleanup and server shutdown. This measures basic text generation only. No local user model or chat history is uploaded.
+The [three pinned GGUFs](../README.md#model-compatibility) total about 795 MB plus the engine archive. The tests arrange the downloaded SmolLM2, Qwen3 and Gemma 3 files in temporary LM Studio, Ollama and Hugging Face layouts respectively. The picker must discover the model through that source before generation. The test verifies file lengths and SHA-256 digests and keeps downloads in temporary directories. It checks each architecture and embedded template, selects the file in a simulated terminal, starts a loopback server and requires nonempty streamed assistant output. It then verifies chat cleanup and server shutdown. This measures basic text generation only. No local user model or chat history is uploaded.
 
 When changing the matrix, keep the case IDs in `.github/workflows/gguf.yml` and `internal/tui/gguf_live_test.go` in sync. Record the exact file and runner used for new results in the README.
 
@@ -64,7 +64,7 @@ python3 scripts/release.py
 (cd dist && shasum -a 256 -c SHA256SUMS)
 ```
 
-The script compiles macOS builds with cgo and Linux and Windows builds with cgo disabled. Each binary archive includes the README, menu preview, license and attribution notices. The matching source ZIP includes the Go dependencies and build script. Generated files stay in `dist/`.
+The script compiles macOS builds with cgo and Linux and Windows builds with cgo disabled. Each binary archive includes the README, Russian guide, menu preview, license and attribution notices. The matching source ZIP includes the Go dependencies and build script. Generated files stay in `dist/`.
 
 ## GitHub releases
 

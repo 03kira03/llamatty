@@ -52,9 +52,21 @@ func testApp(t *testing.T) (*app, tcell.SimulationScreen) {
 	s.SetSize(80, 24)
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("USERPROFILE", t.TempDir())
+	t.Setenv("OLLAMA_MODELS", t.TempDir())
+	t.Setenv("HF_HUB_CACHE", t.TempDir())
 	a := newApp(s, config{modelsDir: t.TempDir(), contextSize: 8192, port: 8080})
 	a.ctx = t.Context()
 	return a, s
+}
+
+func waitForScan(t *testing.T, a *app) {
+	t.Helper()
+	select {
+	case c := <-a.library.scan:
+		a.scanned(c)
+	case <-time.After(5 * time.Second):
+		t.Fatal("model scan timeout")
+	}
 }
 
 func snapshot(s tcell.SimulationScreen) string {
@@ -97,6 +109,7 @@ func TestMenu(t *testing.T) {
 	}
 	<-a.jobs
 	a.finish(result{key: "models"})
+	waitForScan(t, a)
 	press(a, tcell.KeyEnter)
 	if a.view != pathView {
 		t.Fatal(a.view)
@@ -131,7 +144,7 @@ func TestResponsiveLayout(t *testing.T) {
 	a, s := testApp(t)
 	for _, size := range [][2]int{{20, 8}, {38, 16}, {52, 18}, {65, 19}, {80, 24}, {120, 42}} {
 		s.SetSize(size[0], size[1])
-		for _, view := range []view{menuView, modelView, pathView, chatView, logView, settingsView, runtimeView, engineView, apiModelsView} {
+		for _, view := range []view{menuView, modelView, pathView, foldersView, addFolderView, chatView, logView, settingsView, runtimeView, engineView, apiModelsView} {
 			a.view = view
 			a.draw()
 			if strings.TrimSpace(snapshot(s)) == "" {
@@ -262,11 +275,11 @@ func TestModelDiscoveryAndAttachments(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	paths, err := engine.Models(dir)
-	if err != nil || len(paths) != 1 {
-		t.Fatal(paths, err)
+	catalog := engine.Discover(t.Context(), []engine.ModelRoot{{Path: dir}})
+	if catalog.Warning != "" || len(catalog.Models) != 1 {
+		t.Fatal(catalog)
 	}
-	c, err := parse([]string{"--model", paths[0]}, io.Discard, "")
+	c, err := parse([]string{"--model", catalog.Models[0].Path}, io.Discard, "")
 	if err != nil || c.modelsDir != dir || c.port != 8080 {
 		t.Fatal(c, err)
 	}

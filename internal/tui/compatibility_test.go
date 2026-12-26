@@ -29,6 +29,7 @@ func TestPickerCompatibility(t *testing.T) {
 	write("b.gguf", nil)
 	last := write("c.gguf", testgguf.File("new-arch", 0, 1))
 	a.finish(result{key: "models"})
+	waitForScan(t, a)
 	for _, size := range [][2]int{{38, 16}, {80, 24}} {
 		s.SetSize(size[0], size[1])
 		a.draw()

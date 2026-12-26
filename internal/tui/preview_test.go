@@ -29,27 +29,11 @@ func TestReadmeMenu(t *testing.T) {
 	for i, line := range lines {
 		lines[i] = strings.TrimRight(line, " ")
 	}
-	const path = "../../README.md"
-	data, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatal(err)
+	for _, path := range []string{"../../README.md", "../../docs/guide.ru.md"} {
+		checkMenu(t, path, lines)
 	}
-	const start = "<!-- menu:start -->"
-	const end = "<!-- menu:end -->"
-	prefix, rest, found := strings.Cut(string(data), start)
-	_, suffix, closed := strings.Cut(rest, end)
-	if !found || !closed {
-		t.Fatal("missing README menu markers")
-	}
-	expected := prefix + start + "\n```text\n" + strings.Join(lines, "\n") + "\n```\n" + end + suffix
 	if !*updatePreviews {
-		if string(data) != expected {
-			t.Fatal("README menu changed. Run go test ./internal/tui -run TestReadmeMenu -update-previews")
-		}
 		return
-	}
-	if err := os.WriteFile(path, []byte(expected), 0644); err != nil {
-		t.Fatal(err)
 	}
 	savePreview(t, s, "menu")
 	a.state = health{}
@@ -65,8 +49,14 @@ func TestReadmeMenu(t *testing.T) {
 	savePreview(t, s, "setup")
 	a.view = modelView
 	a.cfg.modelsDir = "~/.llamatty/models"
-	a.files = []string{"Qwen3-0.6B-Q4_K_M.gguf", "SmolLM2-135M-Instruct-Q8_0.gguf", "gemma-3-270m-it-Q4_K_M.gguf"}
-	a.check = modelCheck{path: a.files[0], ram: 32 << 30, info: engine.GGUFInfo{
+	a.home = ""
+	a.files = []engine.Model{
+		{Path: "~/.llamatty/models/Qwen3-0.6B-Q4_K_M.gguf", Name: "Qwen3-0.6B-Q4_K_M.gguf", Source: "Local"},
+		{Name: "qwen3:4b", Source: "Ollama"},
+		{Name: "SmolLM2-135M-Instruct-Q8_0.gguf", Source: "LM Studio"},
+		{Name: "gemma-3-270m-it-Q4_K_M.gguf", Source: "Hugging Face"},
+	}
+	a.check = modelCheck{path: a.files[0].Path, ram: 32 << 30, info: engine.GGUFInfo{
 		Arch: "qwen3", Quant: "Q4_K_M", Version: 3, Parameters: 596049920,
 		Bytes: 396705472, Context: 40960, ChatTemplate: true, Parts: 1,
 	}}
@@ -89,7 +79,7 @@ func savePreview(t *testing.T, s tcell.SimulationScreen, name string) {
 	fmt.Fprintln(f, `<svg xmlns="http://www.w3.org/2000/svg" width="856" height="512" viewBox="0 0 856 512">
 <title>LlamaTTY / `+name+`</title>
 <rect width="856" height="512" rx="14" fill="#100e18"/>
-<g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="16" xml:space="preserve">`)
+<g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="16" xml:space="preserve" style="white-space:pre">`)
 
 	for y := 0; y < h; y++ {
 		for x := 0; x < w; {
@@ -117,7 +107,7 @@ func savePreview(t *testing.T, s tcell.SimulationScreen, name string) {
 					weight = ` font-weight="bold"`
 				}
 				fmt.Fprintf(f, `<text x="%d" y="%d" textLength="%d" lengthAdjust="spacingAndGlyphs" fill="#%06x"%s>`, px, py+15, n*10, fg.Hex(), weight)
-				xml.EscapeText(f, []byte(line.String()))
+				xml.EscapeText(f, []byte(strings.ReplaceAll(line.String(), " ", "\u00a0")))
 				fmt.Fprintln(f, "</text>")
 			}
 			x += n
@@ -128,4 +118,29 @@ func savePreview(t *testing.T, s tcell.SimulationScreen, name string) {
 		fmt.Fprintf(f, `<rect x="%d" y="%d" width="9" height="19" fill="#a6a0be"/>`+"\n", 28+10*x, 16+20*y)
 	}
 	fmt.Fprintln(f, "</g>\n</svg>")
+}
+
+func checkMenu(t *testing.T, path string, lines []string) {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const start = "<!-- menu:start -->"
+	const end = "<!-- menu:end -->"
+	prefix, rest, found := strings.Cut(string(data), start)
+	_, suffix, closed := strings.Cut(rest, end)
+	if !found || !closed {
+		t.Fatal("missing README menu markers")
+	}
+	expected := prefix + start + "\n```text\n" + strings.Join(lines, "\n") + "\n```\n" + end + suffix
+	if !*updatePreviews {
+		if string(data) != expected {
+			t.Fatalf("%s menu changed. Run go test ./internal/tui -run TestReadmeMenu -update-previews", path)
+		}
+		return
+	}
+	if err := os.WriteFile(path, []byte(expected), 0644); err != nil {
+		t.Fatal(err)
+	}
 }

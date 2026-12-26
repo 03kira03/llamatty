@@ -1,44 +1,46 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="856" height="512" viewBox="0 0 856 512">
 <title>LlamaTTY / compatibility</title>
 <rect width="856" height="512" rx="14" fill="#100e18"/>
-<g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="16" xml:space="preserve">
-<text x="48" y="31" textLength="150" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold">Models  /  GGUF</text>
+<g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="16" xml:space="preserve" style="white-space:pre">
+<text x="48" y="31" textLength="210" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold">Models  /  GGUF  /  4</text>
+<text x="698" y="31" textLength="110" lengthAdjust="spacingAndGlyphs" fill="#69dfb4">[F] Folders</text>
 <text x="48" y="51" textLength="180" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">~/.llamatty/models</text>
 <rect x="48" y="76" width="760" height="20" fill="#ceb5ff"/>
-<text x="48" y="91" textLength="760" lengthAdjust="spacingAndGlyphs" fill="#20172e" font-weight="bold"> &gt; Qwen3-0.6B-Q4_K_M.gguf                                                   </text>
-<text x="48" y="111" textLength="760" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">   SmolLM2-135M-Instruct-Q8_0.gguf                                          </text>
-<text x="48" y="131" textLength="760" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">   gemma-3-270m-it-Q4_K_M.gguf                                              </text>
-<text x="48" y="151" textLength="760" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">   +  Open a GGUF file by path                                              </text>
+<text x="48" y="91" textLength="760" lengthAdjust="spacingAndGlyphs" fill="#20172e" font-weight="bold">&gt; Local         Qwen3-0.6B-Q4_K_M.gguf                                      </text>
+<text x="48" y="111" textLength="760" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">  Ollama        qwen3:4b                                                    </text>
+<text x="48" y="131" textLength="760" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">  LM Studio     SmolLM2-135M-Instruct-Q8_0.gguf                             </text>
+<text x="48" y="151" textLength="760" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">  Hugging Face  gemma-3-270m-it-Q4_K_M.gguf                                 </text>
+<text x="48" y="171" textLength="760" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">  +  Open a GGUF file by path                                               </text>
 <text x="38" y="291" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#8761d4">+-</text>
-<text x="58" y="291" textLength="200" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold"> GGUF compatibility </text>
+<text x="58" y="291" textLength="200" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold"> GGUF compatibility </text>
 <text x="258" y="291" textLength="560" lengthAdjust="spacingAndGlyphs" fill="#8761d4">-------------------------------------------------------+</text>
 <text x="38" y="311" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
 <text x="58" y="311" textLength="50" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">Model</text>
-<text x="168" y="311" textLength="190" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">qwen3  596M  Q4_K_M</text>
+<text x="168" y="311" textLength="190" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">qwen3  596M  Q4_K_M</text>
 <text x="808" y="311" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
 <text x="38" y="331" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
 <text x="58" y="331" textLength="40" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">GGUF</text>
-<text x="168" y="331" textLength="120" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">v3 / 378 MiB</text>
+<text x="168" y="331" textLength="120" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">v3 / 378 MiB</text>
 <text x="808" y="331" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
 <text x="38" y="351" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
 <text x="58" y="351" textLength="70" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">Context</text>
-<text x="168" y="351" textLength="200" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">8192 / 40960 trained</text>
+<text x="168" y="351" textLength="200" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">8192 / 40960 trained</text>
 <text x="808" y="351" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
 <text x="38" y="371" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
 <text x="58" y="371" textLength="80" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">Template</text>
 <text x="168" y="371" textLength="70" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">present</text>
 <text x="808" y="371" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
 <text x="38" y="391" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
-<text x="58" y="391" textLength="90" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">Total RAM</text>
-<text x="168" y="391" textLength="260" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">32.0 GiB / GPU layers auto</text>
+<text x="58" y="391" textLength="90" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">Total RAM</text>
+<text x="168" y="391" textLength="260" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">32.0 GiB / GPU layers auto</text>
 <text x="808" y="391" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
 <text x="38" y="411" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
-<text x="58" y="411" textLength="230" lengthAdjust="spacingAndGlyphs" fill="#69dfb4" font-weight="bold">[OK] File checks passed</text>
+<text x="58" y="411" textLength="230" lengthAdjust="spacingAndGlyphs" fill="#69dfb4" font-weight="bold">[OK] File checks passed</text>
 <text x="808" y="411" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
 <text x="38" y="431" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
-<text x="58" y="431" textLength="390" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">Start server to verify runtime support.</text>
+<text x="58" y="431" textLength="390" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">Start server to verify runtime support.</text>
 <text x="808" y="431" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
 <text x="38" y="451" textLength="780" lengthAdjust="spacingAndGlyphs" fill="#8761d4">+----------------------------------------------------------------------------+</text>
-<text x="48" y="491" textLength="470" lengthAdjust="spacingAndGlyphs" fill="#b394ff">Up/Down  Enter Select  R Scan  O Open  Esc Back</text>
+<text x="48" y="491" textLength="580" lengthAdjust="spacingAndGlyphs" fill="#b394ff">Up/Down  Enter Select  F Folders  R Scan  O Open  Esc Back</text>
 </g>
 </svg>

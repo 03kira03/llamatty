@@ -1,4 +1,21 @@
-# LlamaTTY 0.3.0
+# LlamaTTY 0.4.0
+
+### One local GGUF library
+
+- Browse GGUF files from Ollama, LM Studio and Hugging Face in the same picker. LlamaTTY reads the original files without copying weights or starting the other apps.
+- Press **2 → Enter → F → A** to add a folder and its subfolders. Press **D → Y** to unlink a saved folder while keeping its files. **Esc** returns to the picker and **R** rescans.
+- Repeat `--models-dir` for multiple drives. Multiple paths to the same file appear once. For split GGUFs select the first shard.
+- The [Russian guide](https://github.com/03kira03/llamatty/blob/v0.4.0/docs/guide.ru.md) now includes the same ASCII menu as the English README. Both guides ship in the archives.
+
+### Download and run
+
+Choose `macos-arm64` for Apple Silicon, `macos-amd64` for Intel Macs, or the Linux or Windows archive for your CPU. The unsigned archives support macOS 13+, Windows 10 and 11, and Linux. Compare the download with `SHA256SUMS`.
+
+Extract the archive and run `./llamatty` or `.\llamatty.exe` in PowerShell. Use **9** for llama-server setup, **2** to select a GGUF, **3** to start and **1** to open chat once the API shows Ready. Only local GGUF weights are supported. Ollama templates and adapter layers are not imported.
+
+The matching source and Go dependencies are in `llamatty-0.4.0-source.zip`. LlamaTTY is licensed under AGPL-3.0-only.
+
+## LlamaTTY 0.3.0
 
 LlamaTTY runs local GGUF chats in a terminal. Choose a model, start llama-server and open chat from one menu.
 

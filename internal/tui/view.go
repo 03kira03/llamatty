@@ -5,7 +5,6 @@ package tui
 
 import (
 	"fmt"
-	"path/filepath"
 	"strings"
 
 	"github.com/gdamore/tcell/v2"
@@ -103,6 +102,8 @@ func (a *app) draw() {
 		switch a.view {
 		case menuView:
 			a.menu(w, h)
+		case foldersView, addFolderView:
+			a.drawFolders(w, h)
 		case modelView, pathView:
 			a.picker(w, h)
 		case chatView:
@@ -279,49 +280,6 @@ func (a *app) inline(x, y, w int, label string) {
 	}
 	a.put(x, y, w, style, pre+clip(remaining, w-used))
 	a.s.ShowCursor(x+used, y)
-}
-
-func (a *app) picker(w, h int) {
-	a.put(2, 0, w-4, purple.Bold(true), "Models  /  GGUF")
-	a.put(2, 1, w-4, muted, a.cfg.modelsDir)
-	if a.view == pathView {
-		a.put(2, 4, w-4, text, "Enter the full path to a .gguf file")
-		a.inline(2, 6, w-4, "> ")
-		a.put(2, h-1, w-4, purple, "Enter  Inspect    Esc  Cancel")
-	} else {
-		a.page = h - 6
-		if len(a.files) > 0 {
-			a.page -= 9
-			if a.modelIndex < len(a.files) {
-				a.compatibility(w, h, a.inspect(a.files[a.modelIndex]))
-			}
-		}
-		first := max(0, a.modelIndex-a.page+1)
-		for i := first; i <= len(a.files) && i < first+a.page; i++ {
-			name := "+  Open a GGUF file by path"
-			if i < len(a.files) {
-				name = filepath.Base(a.files[i])
-			}
-			style := text
-			if i == a.modelIndex {
-				style = focus
-				name = "> " + name
-			} else {
-				name = "  " + name
-			}
-			a.put(2, 3+i-first, w-4, style, pad(" "+name, w-4))
-		}
-		if len(a.files) == 0 {
-			a.put(2, 6, w-4, muted, "No models found in this directory.")
-			a.put(2, 7, w-4, muted, "Press Enter to open a local file.")
-		}
-		hint := "Up/Down  Enter Select  R Scan  O Open  Esc Back"
-		if w < 53 {
-			hint = "Enter Select  R Scan  O Open  Esc"
-		}
-		a.put(2, h-1, w-4, purple, hint)
-	}
-	a.put(2, h-2, w-4, amber, a.notice)
 }
 
 func (a *app) logs(w, h int) {

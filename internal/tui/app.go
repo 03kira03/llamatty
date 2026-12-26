@@ -25,6 +25,8 @@ const (
 	menuView view = iota
 	modelView
 	pathView
+	foldersView
+	addFolderView
 	chatView
 	logView
 	settingsView
@@ -66,7 +68,8 @@ type app struct {
 	state                             health
 	view                              view
 	menuIndex, modelIndex, slashIndex int
-	files                             []string
+	files                             []engine.Model
+	library                           libraryUI
 	check                             modelCheck
 	input                             editor
 	notice                            string
@@ -102,38 +105,11 @@ type app struct {
 
 func newApp(s tcell.Screen, c config) *app {
 	a := &app{s: s, cfg: c, server: newServer(c.port), jobs: make(chan job, 2), results: make(chan result, 2)}
-	a.scan()
 	a.home, _ = os.UserHomeDir()
+	a.library.load(a.home)
 	a.initRuntime()
 	a.initLocal()
 	return a
-}
-
-func (a *app) scan() {
-	a.check = modelCheck{}
-	a.modelIndex = 0
-	files, err := engine.Models(a.cfg.modelsDir)
-	a.files = files
-	if err != nil {
-		a.notice = err.Error()
-		return
-	}
-	if a.cfg.model != "" {
-		for i, file := range files {
-			if file == a.cfg.model {
-				a.modelIndex = i
-				return
-			}
-		}
-		if _, err := engine.ModelPath(a.cfg.model); err == nil {
-			a.files = append([]string{a.cfg.model}, files...)
-			return
-		}
-	}
-	a.cfg.model = ""
-	if len(files) > 0 {
-		a.cfg.model = files[0]
-	}
 }
 
 func (a *app) worker() {
@@ -171,6 +147,7 @@ func (a *app) worker() {
 func (a *app) loop(parent context.Context) error {
 	ctx, cancel := context.WithCancel(parent)
 	a.ctx = ctx
+	a.scan()
 	a.workers.Add(1)
 	go a.worker()
 	defer func() { cancel(); a.workers.Wait() }()
@@ -212,6 +189,9 @@ func (a *app) loop(parent context.Context) error {
 				return ev
 			}
 			dirty = !a.paste
+		case catalog := <-a.library.scan:
+			a.scanned(catalog)
+			dirty = true
 		case res := <-a.results:
 			a.finish(res)
 			dirty = true
@@ -229,7 +209,7 @@ func (a *app) loop(parent context.Context) error {
 			if a.frame%40 == 0 || (a.loading() && a.frame%8 == 0) {
 				a.poll()
 			}
-			dirty = a.busy != "" || a.loading() || a.cancel != nil || a.engine.installing != nil || (a.view == logView && a.frame%10 == 0)
+			dirty = a.library.scan != nil || a.busy != "" || a.loading() || a.cancel != nil || a.engine.installing != nil || (a.view == logView && a.frame%10 == 0)
 		}
 	}
 	return nil
@@ -255,6 +235,10 @@ func (a *app) begin(key string) {
 	}
 	if (key == "start" || key == "restart") && a.cfg.server == "" && !a.state.external {
 		a.openEngine()
+		return
+	}
+	if (key == "start" || key == "restart") && a.library.scan != nil && !a.server.router {
+		a.notice = "Waiting for model discovery. Retry when it finishes."
 		return
 	}
 	if (key == "start" || key == "restart") && (a.cfg.runtime.MCP != "" || a.cfg.runtime.Listen != "") && a.pendingStart == "" {
@@ -327,8 +311,8 @@ func (a *app) finish(r result) {
 			a.notice = "Stop the server before switching models."
 			return
 		}
-		a.scan()
 		a.view = modelView
+		a.scan()
 	case "log":
 		a.view = logView
 		a.scroll = 0
@@ -368,6 +352,10 @@ func (a *app) move(delta int) {
 	case menuView:
 		a.menuIndex = (a.menuIndex + delta + len(actions)) % len(actions)
 		a.input.clear()
+	case foldersView:
+		if !a.library.removing {
+			a.library.index = max(0, min(len(a.roots()), a.library.index+delta))
+		}
 	case modelView:
 		n := len(a.files) + 1
 		a.modelIndex = max(0, min(n-1, a.modelIndex+delta))
@@ -379,7 +367,7 @@ func (a *app) move(delta int) {
 func (a *app) key(k *tcell.EventKey) {
 	key := k.Key()
 	if a.paste {
-		if (a.view == runtimeView && a.runtimeEdit.editing) || a.view == chatView || a.view == pathView || (a.view == engineView && a.engine.editing) || (a.view == settingsView && a.settings.editing) {
+		if (a.view == runtimeView && a.runtimeEdit.editing) || a.view == chatView || a.view == pathView || a.view == addFolderView || (a.view == engineView && a.engine.editing) || (a.view == settingsView && a.settings.editing) {
 			switch key {
 			case tcell.KeyEnter, tcell.KeyCtrlJ:
 				if a.view == chatView {
@@ -445,6 +433,13 @@ func (a *app) key(k *tcell.EventKey) {
 		a.engineKey(k)
 		return
 	}
+	if a.view == foldersView || a.view == addFolderView {
+		a.folderKey(k)
+		return
+	}
+	if a.view == modelView && a.library.scan != nil && key != tcell.KeyEsc {
+		return
+	}
 	if a.view == pathView {
 		if key == tcell.KeyEsc {
 			a.input.clear()
@@ -462,13 +457,11 @@ func (a *app) key(k *tcell.EventKey) {
 			a.view = modelView
 			a.check = modelCheck{}
 			a.notice = ""
-			for i, file := range a.files {
-				if file == p {
-					a.modelIndex = i
-					return
-				}
+			if idx := a.fileIndex(p); idx >= 0 {
+				a.modelIndex = idx
+				return
 			}
-			a.files = append(a.files, p)
+			a.files = append(a.files, engine.Model{Path: p, Name: filepath.Base(p), Source: "File"})
 			a.modelIndex = len(a.files) - 1
 			return
 		}
@@ -515,12 +508,12 @@ func (a *app) key(k *tcell.EventKey) {
 		switch key {
 		case tcell.KeyEnter:
 			if a.modelIndex < len(a.files) {
-				path := a.files[a.modelIndex]
-				if a.inspect(path).err != nil {
+				file := a.files[a.modelIndex]
+				if a.inspect(file.Path).err != nil {
 					return
 				}
-				a.cfg.model = path
-				a.cfg.modelsDir = filepath.Dir(path)
+				a.cfg.model = file.Path
+				a.library.selected = file
 				a.back()
 			} else {
 				a.view = pathView
@@ -539,6 +532,8 @@ func (a *app) key(k *tcell.EventKey) {
 			case 'r', 'R':
 				a.notice = ""
 				a.scan()
+			case 'f', 'F':
+				a.openFolders()
 			case 'o', 'O':
 				a.view = pathView
 				a.notice = ""
@@ -584,6 +579,10 @@ func (a *app) pageKey(k tcell.Key) {
 }
 
 func (a *app) back() {
+	if a.library.changed {
+		a.library.changed = false
+		a.scan()
+	}
 	if a.cancel != nil {
 		a.cancel()
 	}
@@ -622,7 +621,13 @@ func (a *app) modelName() string {
 		return "External server"
 	}
 	if a.cfg.model == "" {
+		if a.library.scan != nil {
+			return "Finding models..."
+		}
 		return "No GGUF selected / Choose model (2)"
+	}
+	if a.library.selected.Path == a.cfg.model {
+		return a.library.selected.Name
 	}
 	return filepath.Base(a.cfg.model)
 }

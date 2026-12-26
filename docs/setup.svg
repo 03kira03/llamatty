@@ -1,45 +1,45 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="856" height="512" viewBox="0 0 856 512">
 <title>LlamaTTY / setup</title>
 <rect width="856" height="512" rx="14" fill="#100e18"/>
-<g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="16" xml:space="preserve">
-<text x="68" y="71" textLength="90" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold">  _______</text>
-<text x="68" y="91" textLength="100" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold"> /______/|</text>
-<text x="68" y="111" textLength="410" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold"> |  o o ||   LLAMA.CPP   /   ENGINE SETUP</text>
-<text x="68" y="131" textLength="100" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold"> |______|/</text>
+<g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="16" xml:space="preserve" style="white-space:pre">
+<text x="68" y="71" textLength="90" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold">  _______</text>
+<text x="68" y="91" textLength="100" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold"> /______/|</text>
+<text x="68" y="111" textLength="410" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold"> |  o o ||   LLAMA.CPP   /   ENGINE SETUP</text>
+<text x="68" y="131" textLength="100" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold"> |______|/</text>
 <text x="48" y="171" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#8761d4">+-</text>
-<text x="68" y="171" textLength="140" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold"> Engine setup </text>
+<text x="68" y="171" textLength="140" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold"> Engine setup </text>
 <text x="208" y="171" textLength="600" lengthAdjust="spacingAndGlyphs" fill="#8761d4">-----------------------------------------------------------+</text>
 <text x="48" y="191" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
-<text x="78" y="191" textLength="220" lengthAdjust="spacingAndGlyphs" fill="#ffc982" font-weight="bold">llama-server not found</text>
+<text x="78" y="191" textLength="220" lengthAdjust="spacingAndGlyphs" fill="#ffc982" font-weight="bold">llama-server not found</text>
 <text x="798" y="191" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
 <text x="48" y="211" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
-<text x="78" y="211" textLength="360" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">Choose a local build or install one.</text>
+<text x="78" y="211" textLength="360" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">Choose a local build or install one.</text>
 <text x="798" y="211" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
 <text x="48" y="231" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
 <text x="798" y="231" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
 <text x="48" y="251" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
 <rect x="78" y="236" width="700" height="20" fill="#ceb5ff"/>
-<text x="78" y="251" textLength="700" lengthAdjust="spacingAndGlyphs" fill="#20172e" font-weight="bold"> &gt; Install llama.cpp  /  darwin/arm64                                 </text>
+<text x="78" y="251" textLength="700" lengthAdjust="spacingAndGlyphs" fill="#20172e" font-weight="bold"> &gt; Install llama.cpp  /  darwin/arm64                                 </text>
 <text x="798" y="251" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
 <text x="48" y="271" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
-<text x="78" y="271" textLength="700" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">   Choose a server file or folder                                     </text>
+<text x="78" y="271" textLength="700" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">   Choose a server file or folder                                     </text>
 <text x="798" y="271" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
 <text x="48" y="291" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
-<text x="78" y="291" textLength="700" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">   Search again                                                       </text>
+<text x="78" y="291" textLength="700" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">   Search again                                                       </text>
 <text x="798" y="291" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
 <text x="48" y="311" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
-<text x="78" y="311" textLength="700" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">   Server settings [C]                                                </text>
+<text x="78" y="311" textLength="700" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">   Server settings [C]                                                </text>
 <text x="798" y="311" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
 <text x="48" y="331" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
-<text x="78" y="331" textLength="700" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">   Back to main menu                                                  </text>
+<text x="78" y="331" textLength="700" lengthAdjust="spacingAndGlyphs" fill="#e4ddff">   Back to main menu                                                  </text>
 <text x="798" y="331" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
 <text x="48" y="351" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
-<text x="78" y="351" textLength="310" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">Downloads require confirmation.</text>
+<text x="78" y="351" textLength="310" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">Downloads require confirmation.</text>
 <text x="798" y="351" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
 <text x="48" y="371" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
-<text x="78" y="371" textLength="370" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">GGUF models are installed separately.</text>
+<text x="78" y="371" textLength="370" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">GGUF models are installed separately.</text>
 <text x="798" y="371" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#8761d4">|</text>
 <text x="48" y="391" textLength="760" lengthAdjust="spacingAndGlyphs" fill="#8761d4">+--------------------------------------------------------------------------+</text>
-<text x="58" y="491" textLength="410" lengthAdjust="spacingAndGlyphs" fill="#b394ff">Up/Down Select   Enter Confirm   Esc Back</text>
+<text x="58" y="491" textLength="410" lengthAdjust="spacingAndGlyphs" fill="#b394ff">Up/Down Select   Enter Confirm   Esc Back</text>
 </g>
 </svg>

@@ -22,10 +22,11 @@ import (
 	"github.com/gdamore/tcell/v2"
 )
 
-const version = "0.3.0"
+const version = "0.4.0"
 
 type config struct {
 	server, modelsDir, model string
+	extraDirs                []string
 	port, contextSize        int
 	address                  string
 	portSet, ctxSet          bool
@@ -45,7 +46,14 @@ func parse(args []string, out io.Writer, licenseText string) (config, error) {
 	if dir == "" {
 		dir = filepath.Join(profile.Dir(home), "models")
 	}
-	f.StringVar(&c.modelsDir, "models-dir", dir, "directory of GGUF models (LLAMATTY_MODELS)")
+	var dirs []string
+	f.Func("models-dir", "recursive GGUF directory (repeatable, defaults to "+dir+")", func(v string) error {
+		if v == "" {
+			return errors.New("empty folder")
+		}
+		dirs = append(dirs, v)
+		return nil
+	})
 	f.StringVar(&c.model, "model", "", "select a GGUF file and use its directory")
 	f.StringVar(&c.server, "server", profile.Env("SERVER"), "path to llama-server (LLAMATTY_SERVER)")
 	f.StringVar(&c.address, "address", "", "API base URL or host:port (remote addresses are client-only)")
@@ -83,17 +91,35 @@ func parse(args []string, out io.Writer, licenseText string) (config, error) {
 	if c.port < 1 || c.port > 65535 || c.contextSize < 1 {
 		return c, errors.New("use a port from 1 to 65535 and a positive context size")
 	}
+	if len(dirs) == 0 {
+		dirs = filepath.SplitList(dir)
+	}
 	if c.model != "" {
 		p, err := engine.ModelPath(c.model)
 		if err != nil {
 			return c, err
 		}
 		c.model = p
-		c.modelsDir = filepath.Dir(p)
+		dirs = append([]string{filepath.Dir(p)}, dirs...)
 	}
-	abs, err := filepath.Abs(c.modelsDir)
-	c.modelsDir = abs
-	return c, err
+	for _, dir := range dirs {
+		if dir == "" {
+			continue
+		}
+		abs, err := engine.LocalPath(dir)
+		if err != nil {
+			return c, err
+		}
+		if c.modelsDir == "" {
+			c.modelsDir = abs
+		} else if c.modelsDir != abs {
+			c.extraDirs = append(c.extraDirs, abs)
+		}
+	}
+	if c.modelsDir == "" {
+		return c, errors.New("empty model folder")
+	}
+	return c, nil
 }
 
 func Run(args []string, out io.Writer, licenseText string) error {
