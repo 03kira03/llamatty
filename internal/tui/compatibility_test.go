@@ -57,6 +57,24 @@ func TestPickerCompatibility(t *testing.T) {
 	}
 }
 
+func TestPickerStandaloneQwen2(t *testing.T) {
+	a, screen := testApp(t)
+	path := filepath.Join(a.cfg.modelsDir, "coder.gguf")
+	if err := os.WriteFile(path, testgguf.File("qwen2", 0, 0), 0600); err != nil {
+		t.Fatal(err)
+	}
+	a.finish(result{key: "models"})
+	waitForScan(t, a)
+	a.draw()
+	if frame := snapshot(screen); !strings.Contains(frame, "File checks passed") {
+		t.Fatal(frame)
+	}
+	press(a, tcell.KeyEnter)
+	if a.view != menuView || a.cfg.model != path {
+		t.Fatal(a.view, a.cfg.model, a.notice)
+	}
+}
+
 func TestCompatibilityWarnings(t *testing.T) {
 	c := modelCheck{info: engine.GGUFInfo{Arch: "qwen3", Context: 4096, Bytes: 2 << 30, Quant: "Q6_K"}, ram: 1 << 30}
 	cfg := config{runtime: defaultRuntime(), contextSize: 8192}

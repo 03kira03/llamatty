@@ -55,6 +55,41 @@ func TestInspectGGUF(t *testing.T) {
 	}
 }
 
+func TestStandaloneZeroSplitCount(t *testing.T) {
+	dir := t.TempDir()
+	data := testgguf.File("qwen2", 0, 0)
+	path := putModelFile(t, filepath.Join(dir, "coder.gguf"), data)
+	info, err := InspectGGUF(path)
+	if err != nil || info.Parts != 1 || info.Parameters != 2 {
+		t.Fatalf("standalone GGUF with split.count=0: %+v, %v", info, err)
+	}
+	model, release, err := PrepareGGUF(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer release()
+	if model != path {
+		t.Fatalf("expected the original file, got %s", model)
+	}
+
+	incomplete := bytes.Clone(data)
+	const key = "split.tensors.count"
+	offset := bytes.Index(incomplete, []byte(key)) + len(key) + 4
+	binary.LittleEndian.PutUint32(incomplete[offset:], 2)
+	undeclared := bytes.Replace(data, []byte(key), []byte("other.tensors.count"), 1)
+	for name, content := range map[string][]byte{
+		"missing-tensors.gguf":      incomplete,
+		"undeclared-total.gguf":     undeclared,
+		"wrong-index.gguf":          testgguf.File("qwen2", 1, 0),
+		"coder-00001-of-00002.gguf": data,
+		"truncated.gguf":            data[:len(data)-1],
+	} {
+		if _, err := InspectGGUF(putModelFile(t, filepath.Join(dir, name), content)); err == nil {
+			t.Errorf("accepted %s", name)
+		}
+	}
+}
+
 func TestInspectSplitGGUF(t *testing.T) {
 	dir := t.TempDir()
 	first := filepath.Join(dir, "model-00001-of-00002.gguf")

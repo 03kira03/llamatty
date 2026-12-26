@@ -11,7 +11,7 @@ A keyboard-driven terminal interface for [llama.cpp](https://github.com/ggml-org
      ( o   |      ,     / /   / /   / /| | / /|_/ / /| |   / /   / /    \  /
       `--. `~~~~~'/    / /___/ /___/ ___ |/ /  / / ___ |  / /   / /     / /
          | .---. |    /_____/_____/_/  |_/_/  /_/_/  |_| /_/   /_/     /_/
-         |_|   |_|    v0.4.1   /   llama.cpp found
+         |_|   |_|    v0.4.2   /   llama.cpp found
  +- Local / Context 8192 ------------------------------------ 127.0.0.1:8080 -+
  |  Model    Qwen3-14B-Q6_K.gguf                                              |
  |  Server   Running / PID 4312                                               |
@@ -104,13 +104,16 @@ Open **2** and move the highlight with the arrow keys. The [GGUF compatibility p
 | [SmolLM2 135M Instruct](https://huggingface.co/lmstudio-community/SmolLM2-135M-Instruct-GGUF/blob/04f7f8a05a8e4bc208e88d11e8c9122be36c2f9b/SmolLM2-135M-Instruct-Q8_0.gguf) | `llama` | Q8_0 | 138 MiB | Passed | `smollm2` |
 | [Qwen3 0.6B](https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/blob/50968a4468ef4233ed78cd7c3de230dd1d61a56b/Qwen3-0.6B-Q4_K_M.gguf) | `qwen3` | Q4_K_M | 378 MiB | Passed | `qwen3` |
 | [Gemma 3 270M IT](https://huggingface.co/unsloth/gemma-3-270m-it-GGUF/blob/c90975dbd40c0c7b275fefaae758c3415c906238/gemma-3-270m-it-Q4_K_M.gguf) | `gemma3` | Q4_K_M | 241 MiB | Passed | `gemma3` |
+| [Qwen2.5-Coder 7B Instruct](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/blob/13fb94bfda8c8cf22497dc57b78f391a9acb426a/qwen2.5-coder-7b-instruct-q4_k_m.gguf) | `qwen2` | Q4_K_M | 4.36 GiB | Passed | Local only |
 | Huihui Qwen3 14B Abliterated v2 | `qwen3` | Q6_K | 11.3 GiB | Passed with a template warning | Local only |
 
-The first three files produced streamed chat output on macOS ARM64 and [Ubuntu x64](https://github.com/03kira03/llamatty/actions/runs/51961909833) with llama-server **b13368**, two CPU threads, zero GPU layers and a 512-token context. The 14B model ran separately with an 8192-token context and automatic GPU offload. Results apply to these files and settings. Release tags run the [three-model workflow](docs/CONTRIBUTING.md#real-gguf-generation) automatically. You can also run it under **Actions**. It checks generation without scoring answer quality.
+The first three files produced streamed chat output on macOS ARM64 and [Ubuntu x64](https://github.com/03kira03/llamatty/actions/runs/51961909833) with llama-server **b13368**, two CPU threads, zero GPU layers and a 512-token context. Qwen2.5-Coder 7B used a 2048-token context and Huihui Qwen3 14B used an 8192-token context, both with automatic GPU offload. Results apply to these files and settings. Release tags run the [three-model workflow](docs/CONTRIBUTING.md#real-gguf-generation) automatically. You can also run it under **Actions**. It checks generation without scoring answer quality.
 
 - **File checks passed** means the little-endian GGUF v2/v3 headers and tensor descriptors passed the local checks. The panel shows parameter count, quantization, file size, configured and trained context lengths, embedded chat template, total system RAM and configured GPU layers.
 - **Review** flags an untested chat architecture, an unknown layout, a missing template, a context above the training length or weights at least as large as system RAM. You can still select the model. The backend may supply a fallback chat template. Leave room for the KV cache and other applications. Total RAM does not measure free memory or VRAM.
 - **Cannot use this file** blocks invalid headers, detected truncation, adapters, projectors and incomplete split models. Select the first shard (`-00001-of-00002.gguf`) with all parts in the same folder. The server worker repeats file checks before starting or restarting a managed single-model server.
+
+Some standalone GGUFs, including the Qwen2.5-Coder 7B file above, declare `split.count = 0`. LlamaTTY accepts an unnumbered file with a zero shard index when the declared total matches the number of tensors in the file.
 
 Only a real load and request establish whether a particular llama.cpp build and device can run the model. External APIs and running routers expose model IDs without local file checks. Embeddings, reranking, vision, audio and tool use require their own compatible models and are outside the chat test.
 

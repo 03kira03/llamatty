@@ -251,6 +251,7 @@ func readPart(path string, index uint64) (GGUFInfo, error) {
 		return m, errors.New("oversized GGUF header")
 	}
 	align, part := uint64(32), uint64(0)
+	var splitTensors uint64
 	m.Parts = 1
 	contexts := map[string]uint64{}
 	for i := uint64(0); i < keys && r.err == nil; i++ {
@@ -279,7 +280,14 @@ func readPart(path string, index uint64) (GGUFInfo, error) {
 		case "split.no":
 			part = v
 		case "split.count":
+			if v == 0 && kind != 2 { // GGUF_UINT16
+				return m, errors.New("invalid shard count")
+			}
 			m.Parts = v
+		case "split.tensors.count":
+			if kind == 5 { // GGUF_INT32
+				splitTensors = v
+			}
 		case "tokenizer.chat_template":
 			m.ChatTemplate = kind == 8 && v > 0
 		default:
@@ -294,6 +302,11 @@ func readPart(path string, index uint64) (GGUFInfo, error) {
 	m.Context = contexts[m.Arch]
 	if part != index {
 		return m, errors.New("wrong shard. Select the first part")
+	}
+	// Some single-file exports (e.g. Qwen2.5 Coder) use zero for
+	// split.count. Require the complete tensor set in an unnumbered file.
+	if m.Parts == 0 && part == 0 && tensors > 0 && splitTensors == tensors && !shardName.MatchString(path) {
+		m.Parts = 1
 	}
 	if m.Parts == 0 || m.Parts > 1024 {
 		return m, errors.New("invalid shard count")

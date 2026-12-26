@@ -41,7 +41,7 @@ func (c modelCheck) warnings(cfg config) []string {
 			notes = append(notes, "no embedded chat template")
 		}
 		switch m.Arch {
-		case "llama", "qwen3", "gemma3":
+		case "llama", "qwen2", "qwen3", "gemma3":
 		default:
 			notes = append(notes, "untested architecture")
 		}
