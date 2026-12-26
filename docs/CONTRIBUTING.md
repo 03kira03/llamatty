@@ -26,7 +26,7 @@ go test ./internal/tui -run '^TestReadmeMenu$' -count=1 -update-previews
 
 ### Real GGUF generation
 
-Open **Actions → GGUF smoke test → Run workflow** and choose Ubuntu, macOS or Windows. Each manual run starts three independent CPU jobs on the selected OS. An error in one job leaves the other two running. Branch pushes and pull requests run offline fixture tests only.
+Open **Actions → GGUF smoke test → Run workflow** and choose Ubuntu, macOS or Windows. Each manual run starts three independent CPU jobs on the selected OS. An error in one job leaves the other two running. Release tags run the same checks on Ubuntu. Branch pushes and pull requests run offline fixture tests only.
 
 For all three cases on a supported platform, use a POSIX shell.
 
@@ -68,4 +68,8 @@ The script compiles macOS builds with cgo and Linux and Windows builds with cgo 
 
 ## GitHub releases
 
-Maintain the version in `internal/tui/cli.go` and update `docs/CHANGELOG.md` before tagging. Push a matching tag such as `v0.3.0` to run the test matrix and create a draft release using [GitHub CLI](https://cli.github.com/manual/gh_release_create). Review the six binary archives, matching source ZIP, SHA-256 manifest and release notes before publishing. Distribute the source ZIP alongside the binaries. Branch pushes and pull requests run the tests only. Never commit model files or server binaries.
+Review the version in `internal/tui/cli.go` and the current section of `docs/CHANGELOG.md` before tagging. **Pushing a matching version tag such as `v0.3.0` authorizes automatic publication.** Regular branch pushes, pull requests and manual test runs cannot publish releases.
+
+The tag workflow tests macOS, Linux and Windows and runs all three GGUF chat cases. The macOS test runner also builds the six portable archives, source ZIP and `SHA256SUMS`. Only the publish job has write access. It waits for every test, checks the tag and checksums, creates a draft and compares each uploaded file with the build output before making the release public.
+
+If a test fails, inspect the logs and retry transient failures in Actions. If a draft exists after an upload error, review it before retrying. Do not move a released tag or commit model files or server binaries.

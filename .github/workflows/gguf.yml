@@ -1,6 +1,11 @@
 name: GGUF smoke test
 
 on:
+  workflow_call:
+    inputs:
+      runner:
+        type: string
+        default: ubuntu-latest
   workflow_dispatch:
     inputs:
       runner:

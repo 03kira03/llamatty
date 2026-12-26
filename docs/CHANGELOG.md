@@ -6,7 +6,7 @@ LlamaTTY runs local GGUF chats in a terminal. Choose a model, start llama-server
 
 - Highlight a GGUF to see its architecture, parameter count, quantization, trained context, chat template, file size and total system RAM.
 - Catch malformed files and missing shards before starting or restarting the server. Warnings let you try unfamiliar architectures.
-- Run the optional GitHub Actions chat tests with SmolLM2, Qwen3 and Gemma 3. See the [compatibility table](https://github.com/03kira03/llamatty/blob/v0.3.0/README.md#model-compatibility) for tested configurations and limits.
+- Every release now runs chat tests with SmolLM2, Qwen3 and Gemma 3. See the [compatibility table](https://github.com/03kira03/llamatty/blob/v0.3.0/README.md#model-compatibility) for tested configurations and limits.
 
 ### Download and run
 
