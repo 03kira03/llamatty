@@ -82,3 +82,52 @@ func TestInspectSplitGGUF(t *testing.T) {
 		t.Fatal(m, err)
 	}
 }
+
+func TestSplitExtensionCase(t *testing.T) {
+	for _, ext := range []string{".GGUF", ".GgUf"} {
+		t.Run(ext, func(t *testing.T) {
+			dir := t.TempDir()
+			first := putModelFile(t, filepath.Join(dir, "model-00001-of-00002"+ext), testgguf.File("llama", 0, 2))
+			last := putModelFile(t, filepath.Join(dir, "model-00002-of-00002"+ext), testgguf.File("llama", 1, 2))
+			if info, err := InspectGGUF(first); err != nil || info.Parts != 2 || info.Parameters != 4 {
+				t.Fatal(info, err)
+			}
+			path, cleanup, err := PrepareGGUF(first)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer cleanup()
+			if filepath.Ext(path) != ".gguf" {
+				t.Fatal("llama.cpp needs a lowercase extension", path)
+			}
+			info, err := InspectGGUF(path)
+			if err != nil || info.Parts != 2 || info.Parameters != 4 {
+				t.Fatal(info, err)
+			}
+			// Exercise the link fallback even on case-insensitive filesystems.
+			link, remove, err := linkShards([]string{first, last}, ext)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer remove()
+			if _, err := InspectGGUF(link); err != nil {
+				t.Fatal(err)
+			}
+			orig, err := os.Stat(first)
+			if err != nil {
+				t.Fatal(err)
+			}
+			target, err := os.Stat(link)
+			if err != nil || !os.SameFile(orig, target) {
+				t.Fatal("shard was copied", err)
+			}
+			remove()
+			if _, err := os.Stat(filepath.Dir(link)); !os.IsNotExist(err) {
+				t.Fatal("link folder not removed", err)
+			}
+			if _, err := InspectGGUF(first); err != nil {
+				t.Fatal("original damaged", err)
+			}
+		})
+	}
+}

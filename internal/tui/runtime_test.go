@@ -63,7 +63,7 @@ func TestServerSettings(t *testing.T) {
 		t.Fatal(a.notice)
 	}
 	<-a.jobs
-	if a.server.start(a.cfg) == nil {
+	if a.server.start(a.cfg, func() {}) == nil {
 		t.Fatal("remote api started a process")
 	}
 	a.openRuntime()

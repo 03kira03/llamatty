@@ -11,7 +11,7 @@ A keyboard-driven terminal interface for [llama.cpp](https://github.com/ggml-org
      ( o   |      ,     / /   / /   / /| | / /|_/ / /| |   / /   / /    \  /
       `--. `~~~~~'/    / /___/ /___/ ___ |/ /  / / ___ |  / /   / /     / /
          | .---. |    /_____/_____/_/  |_/_/  /_/_/  |_| /_/   /_/     /_/
-         |_|   |_|    v0.4.0   /   llama.cpp found
+         |_|   |_|    v0.4.1   /   llama.cpp found
  +- Local / Context 8192 ------------------------------------ 127.0.0.1:8080 -+
  |  Model    Qwen3-14B-Q6_K.gguf                                              |
  |  Server   Running / PID 4312                                               |
@@ -72,7 +72,7 @@ On Apple silicon, Windows x64/ARM64 and Linux x64/ARM64, select Install, check t
 
 ### Run with an existing server
 
-If a trusted local `llama-server` is already listening at `127.0.0.1:8080`, just run `./llamatty` or `.\llamatty.exe`. Use `--port` to change the port. The menu detects a compatible server through `/health` and `/v1/models` and labels it **External**. You can chat immediately. Manage that process from its original terminal. To use a different address, type **C** and press **Enter**, or run `llamatty --address http://127.0.0.1:8081`. Remote hosts and HTTPS endpoints are client-only. The TUI expects a llama-server API with a health check, model list and the endpoints for the selected mode.
+If a trusted local `llama-server` is already listening at `127.0.0.1:8080`, just run `./llamatty` or `.\llamatty.exe`. Use `--port` to change the port. The menu detects a compatible server through `/health` and `/v1/models` and labels it **External**. You can chat immediately. In this mode **2** lists API models and **4** cannot stop the external process. To see local files, stop the server where you launched it and press **6**, then **2**. You can also use a free port. To use a different address, type **C** and press **Enter**, or run `llamatty --address http://127.0.0.1:8081`. Remote hosts and HTTPS endpoints are client-only. The TUI expects a llama-server API with a health check, model list and the endpoints for the selected mode.
 
 ## Model library
 
@@ -85,7 +85,7 @@ LlamaTTY searches local folders in the background on startup and when you open *
 | [LM Studio](https://lmstudio.ai/docs/app/advanced/import-model) | `~/.lmstudio/models` and the older `~/.cache/lm-studio/models` |
 | [Hugging Face](https://huggingface.co/docs/huggingface_hub/guides/manage-cache) | GGUF snapshots in `~/.cache/huggingface/hub`. Honors `HF_HUB_CACHE`, `HUGGINGFACE_HUB_CACHE`, `HF_HOME` and `XDG_CACHE_HOME` in that order |
 
-**Manage folders.** Stop a managed single-model server first. Open **2 → Enter → F**, press **A**, paste a folder path and press **Enter**. Repeat for other drives or custom caches. For a relocated Ollama store, add the parent of `manifests` and `blobs`. To unlink a saved folder, select it and press **D → Y**. Press **Esc** to refresh the picker. LlamaTTY saves paths in `folders.json` in your profile. Unlinking never deletes files. A file may still be visible through another root.
+**Manage folders.** Stop a managed single-model server first. Open **2 → Enter → F**, press **A**, paste a folder path and press **Enter**. Repeat for other drives or custom caches. For a relocated Ollama store, add the parent of `manifests` and `blobs`. To unlink a saved folder, select it and press **D → Y**. Press **Esc** to refresh the picker. LlamaTTY saves paths in `folders.json` in your profile. Each edit applies to the latest list, even with multiple windows open. If another window is writing, retry the edit. Unlinking never deletes files. A file may still be visible through another root.
 
 For one session you can supply multiple search roots on the command line.
 
@@ -93,7 +93,7 @@ For one session you can supply multiple search roots on the command line.
 ./llamatty --models-dir "$HOME/Models" --models-dir "/Volumes/SSD/LLMs"
 ```
 
-Search includes nested directories, links to files and links used as search roots. Directory links inside a tree are skipped to avoid cycles. Multiple paths to the same file appear once. Separate files with the same name remain selectable. Only the first shard of a split model is listed. Ollama templates, settings and adapters are not imported. Cloud-only models, MLX weights and Safetensors require another runtime or conversion.
+Search includes nested directories, links to files and links used as search roots. Directory links inside a tree are skipped to avoid cycles. Links to the same single-file model appear once. Split models keep separate entries for each snapshot because the other shards can differ. Select the first shard and keep the extension consistent across all parts. For uppercase extensions such as `.GGUF`, a managed single-model server uses temporary links when necessary. Ollama templates, settings and adapters are not imported. Cloud-only models, MLX weights and Safetensors require another runtime or conversion.
 
 ## Model compatibility
 
@@ -166,7 +166,7 @@ New installations use `~/.llamatty`. If you already have `~/.llama-tui` and the 
 | `--version` | Show version and target architecture |
 | `--license` | Print the license and attribution without opening the TUI |
 
-Saved folders and automatic sources are included alongside the command-line roots. The llama.cpp router uses only the primary folder (the first `--models-dir` or the parent of `--model`). With a running router or external server, **2** displays API model IDs. Use `--help` for current options.
+Saved folders and automatic sources are included alongside the command-line roots. The llama.cpp router serves one folder. It defaults to the first `--models-dir` or the parent of `--model`. Choose a GGUF with **2** before starting to serve its folder instead. Use chat mode for extensionless Ollama blobs. With a running router or external server, **2** displays API model IDs. Use `--help` for current options.
 
 ## Local data and network
 

@@ -143,7 +143,7 @@ func (b *server) check(parent context.Context) health {
 	return h
 }
 
-func (b *server) start(c config) error {
+func (b *server) start(c config, release func()) error {
 	if b.proc != nil {
 		return errors.New("server is already running")
 	}
@@ -191,6 +191,7 @@ func (b *server) start(c config) error {
 		if err := cmd.Wait(); err != nil {
 			fmt.Fprintf(&b.log, "\nProcess ended: %s\n", err)
 		}
+		release()
 		close(p.done)
 	}()
 	return nil
@@ -222,25 +223,32 @@ func (b *server) action(ctx context.Context, c config, key string) (health, erro
 		return h, nil
 	}
 	if h.external {
-		return h, errors.New("external server: manage it in its own terminal")
+		if !b.remote {
+			return h, errors.New("Stop the external server outside LlamaTTY or change port (C).")
+		}
+		return h, errors.New("Manage the remote server on its host.")
 	}
 	if key == "start" && h.pid != 0 {
 		return h, errors.New("already running. Use Restart (5).")
 	}
 	// Recheck before stopping a working process, including for --model
 	// and the auto-selected first GGUF. Router models belong to llama.cpp.
+	release := func() {}
 	if key != "stop" && c.runtime.Mode != "router" && c.model != "" {
-		if _, err := engine.InspectGGUF(c.model); err != nil {
+		var err error
+		c.model, release, err = engine.PrepareGGUF(c.model)
+		if err != nil {
 			return h, fmt.Errorf("Choose another model (2): %w", err)
 		}
 	}
 	if key != "start" {
 		b.stop()
 	}
-	if key != "stop" && ctx.Err() == nil {
-		if err := b.start(c); err != nil {
-			return b.check(ctx), err
-		}
+	if key == "stop" || ctx.Err() != nil {
+		release()
+	} else if err := b.start(c, release); err != nil {
+		release()
+		return b.check(ctx), err
 	}
 	return b.check(ctx), nil
 }

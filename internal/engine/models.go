@@ -114,10 +114,22 @@ type Catalog struct {
 	Warning string
 }
 
+// A shared first shard does not imply shared siblings. Keep each split
+// path selectable, even when two snapshots link to the same blob.
+func SameModel(path, other string, info, otherInfo os.FileInfo) bool {
+	return path == other || (os.SameFile(info, otherInfo) &&
+		!shardName.MatchString(path) && !shardName.MatchString(other))
+}
+
+type seenModel struct {
+	path string
+	info os.FileInfo
+}
+
 type scanner struct {
 	Catalog
 	ctx  context.Context
-	seen map[int64][]os.FileInfo
+	seen map[int64][]seenModel
 }
 
 // Dedupe file identities, not names or contents. Keep the path with the
@@ -129,11 +141,11 @@ func (s *scanner) add(m Model) {
 	}
 	size := info.Size()
 	for _, other := range s.seen[size] {
-		if os.SameFile(info, other) {
+		if SameModel(m.Path, other.path, info, other.info) {
 			return
 		}
 	}
-	s.seen[size] = append(s.seen[size], info)
+	s.seen[size] = append(s.seen[size], seenModel{m.Path, info})
 	s.Models = append(s.Models, m)
 }
 
@@ -146,7 +158,7 @@ func (s *scanner) warn(err error) {
 // WalkDir ignores directory symlinks. Resolve only explicitly chosen roots,
 // so a linked library works without following cycles inside it.
 func Discover(ctx context.Context, roots []ModelRoot) Catalog {
-	s := scanner{ctx: ctx, seen: make(map[int64][]os.FileInfo)}
+	s := scanner{ctx: ctx, seen: make(map[int64][]seenModel)}
 	var visited []string
 	for _, root := range roots {
 		if ctx.Err() != nil {

@@ -22,11 +22,12 @@ import (
 	"github.com/gdamore/tcell/v2"
 )
 
-const version = "0.4.0"
+const version = "0.4.1"
 
 type config struct {
 	server, modelsDir, model string
 	extraDirs                []string
+	modelChosen              bool // Explicit --model or picker selection, not the first scan result.
 	port, contextSize        int
 	address                  string
 	portSet, ctxSet          bool
@@ -100,6 +101,7 @@ func parse(args []string, out io.Writer, licenseText string) (config, error) {
 			return c, err
 		}
 		c.model = p
+		c.modelChosen = true
 		dirs = append([]string{filepath.Dir(p)}, dirs...)
 	}
 	for _, dir := range dirs {

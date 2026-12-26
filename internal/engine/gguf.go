@@ -11,6 +11,7 @@ import (
 	"io"
 	"math"
 	"os"
+	"path/filepath"
 	"strings"
 )
 
@@ -55,13 +56,14 @@ func InspectGGUF(path string) (GGUFInfo, error) {
 		return GGUFInfo{}, errors.New("projector file. Select the main model")
 	}
 	if first.Parts > 1 {
-		suffix := fmt.Sprintf("-00001-of-%05d.gguf", first.Parts)
+		ext := filepath.Ext(p)
+		suffix := fmt.Sprintf("-00001-of-%05d%s", first.Parts, ext)
 		if !strings.HasSuffix(p, suffix) {
 			return GGUFInfo{}, errors.New("select the first -00001-of-...gguf shard")
 		}
 		base := strings.TrimSuffix(p, suffix)
 		for i := uint64(1); i < first.Parts; i++ {
-			name := fmt.Sprintf("%s-%05d-of-%05d.gguf", base, i+1, first.Parts)
+			name := fmt.Sprintf("%s-%05d-of-%05d%s", base, i+1, first.Parts, ext)
 			part, err := readPart(name, i)
 			if err != nil {
 				return GGUFInfo{}, fmt.Errorf("shard %d: %w", i+1, err)
@@ -79,6 +81,68 @@ func InspectGGUF(path string) (GGUFInfo, error) {
 		return GGUFInfo{}, errors.New("no model tensors")
 	}
 	return first, nil
+}
+
+// PrepareGGUF validates a managed server's model and returns the path to
+// pass to llama.cpp, which constructs split filenames with lowercase .gguf.
+// Keep any temporary links alive until the process exits.
+func PrepareGGUF(path string) (string, func(), error) {
+	info, err := InspectGGUF(path)
+	if err != nil {
+		return "", nil, err
+	}
+	ext := filepath.Ext(path)
+	if info.Parts == 1 || ext == ".gguf" {
+		return path, func() {}, nil
+	}
+	// On case-insensitive volumes the lowercase spelling already works.
+	base := strings.TrimSuffix(path, fmt.Sprintf("-00001-of-%05d%s", info.Parts, ext))
+	names := make([]string, info.Parts)
+	needLinks := false
+	for i := range names {
+		name := fmt.Sprintf("%s-%05d-of-%05d", base, i+1, info.Parts)
+		names[i] = name + ext
+		src, err := os.Stat(names[i])
+		if err != nil {
+			return "", nil, err
+		}
+		lower, err := os.Stat(name + ".gguf")
+		if err != nil || !os.SameFile(src, lower) {
+			needLinks = true
+		}
+	}
+	if !needLinks {
+		return strings.TrimSuffix(path, ext) + ".gguf", func() {}, nil
+	}
+	return linkShards(names, ext)
+}
+
+func linkShards(names []string, ext string) (string, func(), error) {
+	dir, err := os.MkdirTemp("", "llamatty-shards-*")
+	if err != nil {
+		return "", nil, err
+	}
+	cleanup := func() { os.RemoveAll(dir) }
+	var first string
+	for i, path := range names {
+		link := filepath.Join(dir, strings.TrimSuffix(filepath.Base(path), ext)+".gguf")
+		abs, err := filepath.Abs(path)
+		if err == nil {
+			err = os.Symlink(abs, link)
+			if err != nil {
+				// Windows may restrict symlink creation.
+				err = os.Link(abs, link)
+			}
+		}
+		if err != nil {
+			cleanup()
+			return "", nil, fmt.Errorf("cannot link shard %d for llama.cpp: %w", i+1, err)
+		}
+		if i == 0 {
+			first = link
+		}
+	}
+	return first, cleanup, nil
 }
 
 const headerLimit = 256 << 20

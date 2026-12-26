@@ -1,4 +1,23 @@
-# LlamaTTY 0.4.0
+# LlamaTTY 0.4.1
+
+### Model library fixes
+
+- A partial Hugging Face snapshot no longer hides a complete model that shares its first shard. Opening a split model by path keeps the selected snapshot.
+- Choosing a GGUF before starting the router serves that file's folder and keeps the rest of the library intact.
+- Adding or unlinking folders in separate LlamaTTY windows preserves the other window's changes.
+- A managed single-model server can load split files with matching uppercase or mixed-case extensions such as `.GGUF`. Temporary links let llama.cpp read the original weights without copying them.
+
+The API model picker now explains how to return to local files when another server is using the port. See the [Russian guide](https://github.com/03kira03/llamatty/blob/v0.4.1/docs/guide.ru.md).
+
+### Download and run
+
+Choose `macos-arm64` for Apple Silicon, `macos-amd64` for Intel Macs, or the Linux or Windows archive for your CPU. The unsigned archives support macOS 13+, Windows 10 and 11, and Linux. Compare the download with `SHA256SUMS`.
+
+Extract the archive and run `./llamatty` or `.\llamatty.exe` in PowerShell. Use **9** for llama-server setup, **2** to select a GGUF, **3** to start and **1** to open chat once the API shows Ready. Only local GGUF weights are supported. Ollama templates and adapter layers are not imported.
+
+The matching source and Go dependencies are in `llamatty-0.4.1-source.zip`. LlamaTTY is licensed under AGPL-3.0-only.
+
+## LlamaTTY 0.4.0
 
 ### One local GGUF library
 

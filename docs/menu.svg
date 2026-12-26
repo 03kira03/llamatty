@@ -18,7 +18,7 @@
 <text x="248" y="111" textLength="340" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold">/_____/_____/_/  |_/_/  /_/_/  |_|</text>
 <text x="588" y="111" textLength="180" lengthAdjust="spacingAndGlyphs" fill="#e4ddff" font-weight="bold"> /_/   /_/     /_/</text>
 <text x="58" y="131" textLength="150" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold">      |_|   |_|</text>
-<text x="248" y="131" textLength="280" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">v0.4.0   /   llama.cpp found</text>
+<text x="248" y="131" textLength="280" lengthAdjust="spacingAndGlyphs" fill="#a6a0be">v0.4.1   /   llama.cpp found</text>
 <text x="38" y="151" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#8761d4">+-</text>
 <text x="58" y="151" textLength="220" lengthAdjust="spacingAndGlyphs" fill="#b394ff" font-weight="bold"> Local / Context 8192 </text>
 <text x="278" y="151" textLength="360" lengthAdjust="spacingAndGlyphs" fill="#8761d4">------------------------------------</text>

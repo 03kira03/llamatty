@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/gdamore/tcell/v2"
+	"llamatty/internal/profile"
 	"llamatty/internal/testgguf"
 )
 
@@ -143,5 +144,144 @@ func TestFoldersCLI(t *testing.T) {
 	c, err := parse([]string{"--models-dir", second}, io.Discard, "")
 	if err != nil || c.modelsDir != second || len(c.extraDirs) != 0 {
 		t.Fatal(c, err)
+	}
+}
+
+func TestSplitSnapshotSelection(t *testing.T) {
+	a, _ := testApp(t)
+	hub := filepath.Join(os.Getenv("HF_HUB_CACHE"), "models--org--name", "snapshots")
+	old := filepath.Join(hub, "aa", "model-00001-of-00002.gguf")
+	good := filepath.Join(hub, "bb", filepath.Base(old))
+	for _, path := range []string{old, good} {
+		if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(old, testgguf.File("llama", 0, 2), 0600); err != nil {
+		t.Fatal(err)
+	}
+	// The first shard is shared. Only the second snapshot is complete.
+	if err := os.Symlink(old, good); err != nil {
+		if err := os.Link(old, good); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(hub, "bb", "model-00002-of-00002.gguf"), testgguf.File("llama", 1, 2), 0600); err != nil {
+		t.Fatal(err)
+	}
+	a.finish(result{key: "models"})
+	waitForScan(t, a)
+	if len(a.files) != 2 || a.files[1].Path != good {
+		t.Errorf("complete snapshot hidden: %v", a.files)
+	}
+	// Also exercise opening a file outside the indexed roots.
+	a.files = a.files[:min(1, len(a.files))]
+	typeText(a, "o"+good)
+	press(a, tcell.KeyEnter)
+	press(a, tcell.KeyEnter)
+	if a.cfg.model != good || a.view != menuView {
+		t.Fatalf("opening %s selected %s: %v", good, a.cfg.model, a.check.err)
+	}
+}
+
+func TestRouterSelection(t *testing.T) {
+	for _, via := range []string{"folder", "open"} {
+		t.Run(via, func(t *testing.T) {
+			a, _ := testApp(t)
+			r := defaultRuntime()
+			r.Mode = "router"
+			a.setRuntime(r, nil)
+			extra := t.TempDir()
+			if via == "folder" {
+				a.library.saved = []string{extra}
+			} else {
+				a.cfg.modelsDir = filepath.Join(t.TempDir(), "missing")
+			}
+			primary := a.cfg.modelsDir
+			model := filepath.Join(extra, "test.gguf")
+			if err := os.WriteFile(model, testgguf.File("llama", 0, 1), 0600); err != nil {
+				t.Fatal(err)
+			}
+			a.finish(result{key: "models"})
+			waitForScan(t, a)
+			if via == "open" {
+				typeText(a, "o"+model)
+				press(a, tcell.KeyEnter)
+			}
+			press(a, tcell.KeyEnter)
+			args, err := a.cfg.serverArgs("127.0.0.1")
+			if err != nil || len(args) < 2 || args[0] != "--models-dir" || args[1] != extra {
+				t.Fatalf("expected router folder %s, got %v, %v", extra, args, err)
+			}
+			if a.cfg.modelsDir != primary || a.cfg.model != model {
+				t.Fatal("selection changed discovery roots or lost the model")
+			}
+		})
+	}
+}
+
+func TestFolderEditsAcrossSessions(t *testing.T) {
+	a, _ := testApp(t)
+	b, _ := testApp(t)
+	b.home = a.home
+	a.openFolders()
+	b.openFolders()
+	first, second, third := t.TempDir(), t.TempDir(), t.TempDir()
+	add := func(session *app, path string) {
+		t.Helper()
+		typeText(session, "a"+path)
+		press(session, tcell.KeyEnter)
+		if session.view != foldersView {
+			t.Fatal(session.notice)
+		}
+	}
+	check := func(want ...string) {
+		t.Helper()
+		var current libraryUI
+		current.load(a.home)
+		if current.readErr != nil || !slices.Equal(current.saved, want) {
+			t.Fatalf("expected %v, got %v (%v)", want, current.saved, current.readErr)
+		}
+	}
+	add(a, first)
+	add(b, second)
+	check(first, second)
+	typeText(a, "dy")
+	check(second)
+	add(b, third)
+	check(second, third)
+}
+
+func TestExternalAPIToLocalLibrary(t *testing.T) {
+	a, screen := testApp(t)
+	local := filepath.Join(a.cfg.modelsDir, "local.gguf")
+	if err := os.WriteFile(local, testgguf.File("llama", 0, 1), 0600); err != nil {
+		t.Fatal(err)
+	}
+	a.finish(result{key: "models", health: health{external: true, ready: true, models: []string{"external-id"}}})
+	a.draw()
+	if a.view != apiModelsView || !strings.Contains(snapshot(screen), "change port") {
+		t.Fatal(snapshot(screen))
+	}
+	press(a, tcell.KeyEsc)
+	a.finish(result{key: "back"})
+	a.finish(result{key: "models"})
+	waitForScan(t, a)
+	if a.view != modelView || len(a.files) != 1 || a.files[0].Path != local {
+		t.Fatal(a.view, a.files)
+	}
+}
+
+func TestFolderEditPreservesInvalidFile(t *testing.T) {
+	a, _ := testApp(t)
+	a.openFolders()
+	if err := profile.Store(a.home, foldersFile, []byte("[")); err != nil {
+		t.Fatal(err)
+	}
+	typeText(a, "a"+t.TempDir())
+	press(a, tcell.KeyEnter)
+	data, err := os.ReadFile(filepath.Join(profile.Dir(a.home), foldersFile))
+	if err != nil || string(data) != "[" || a.view != addFolderView || !strings.Contains(a.notice, "folders.json") {
+		t.Fatal(string(data), err, a.notice)
 	}
 }

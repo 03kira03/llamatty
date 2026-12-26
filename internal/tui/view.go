@@ -112,6 +112,9 @@ func (a *app) draw() {
 			a.drawRuntime(w, h)
 		case apiModelsView:
 			a.put(2, 0, w-4, purple, "API models / Select an ID for new requests")
+			if a.state.external && !a.server.remote {
+				a.put(2, h-2, w-4, amber, "Local GGUFs: stop the external server or change port (Esc, C).")
+			}
 			first := max(0, a.modelIndex-h+5)
 			for i := first; i < len(a.apiIDs) && i < first+h-4; i++ {
 				st := text

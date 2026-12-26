@@ -215,6 +215,15 @@ func (a *app) setRuntime(r runtimeSettings, data []byte) {
 	a.apiModel = r.ModelID
 }
 
+// The router serves one directory. Choosing a model changes that directory
+// without dropping the other discovery roots from the picker.
+func (c config) routerDir() string {
+	if c.modelChosen {
+		return filepath.Dir(c.model)
+	}
+	return c.modelsDir
+}
+
 func (c config) serverArgs(host string) ([]string, error) {
 	r := c.runtime
 	if r.Mode == "" {
@@ -222,11 +231,15 @@ func (c config) serverArgs(host string) ([]string, error) {
 	}
 	args := []string{}
 	if r.Mode == "router" {
-		info, err := os.Stat(c.modelsDir)
+		if c.modelChosen && !strings.EqualFold(filepath.Ext(c.model), ".gguf") {
+			return nil, errors.New("Router needs a .gguf folder. Use chat mode for Ollama blobs.")
+		}
+		dir := c.routerDir()
+		info, err := os.Stat(dir)
 		if err != nil || !info.IsDir() {
 			return nil, errors.New("Choose a directory with GGUF models first.")
 		}
-		args = append(args, "--models-dir", c.modelsDir, "--models-max", strconv.Itoa(r.MaxModels))
+		args = append(args, "--models-dir", dir, "--models-max", strconv.Itoa(r.MaxModels))
 	} else {
 		if c.model == "" {
 			return nil, errors.New("choose a GGUF model first (2)")

@@ -5,6 +5,7 @@ package profile
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 )
@@ -31,6 +32,27 @@ func Env(key string) string {
 		return value
 	}
 	return os.Getenv("LLAMA_TUI_" + key)
+}
+
+// Lock serializes read-modify-write operations across processes. Store replaces
+// the data file, so keep the lock on a separate, stable file. Close to release.
+func Lock(home, file string) (*os.File, error) {
+	if home == "" {
+		return nil, errors.New("Home directory unavailable")
+	}
+	dir := Dir(home)
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		return nil, err
+	}
+	f, err := os.OpenFile(filepath.Join(dir, file+".lock"), os.O_CREATE|os.O_RDWR, 0600)
+	if err != nil {
+		return nil, err
+	}
+	if err := tryLock(f); err != nil {
+		f.Close()
+		return nil, fmt.Errorf("Cannot lock %s. Retry: %w", file, err)
+	}
+	return f, nil
 }
 
 func Store(home, file string, data []byte) error {

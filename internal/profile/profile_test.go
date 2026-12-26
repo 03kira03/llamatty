@@ -49,3 +49,28 @@ func TestEnvironmentPrecedence(t *testing.T) {
 		t.Fatal("disabled value fell back to old environment")
 	}
 }
+
+func TestLockAcrossReplacement(t *testing.T) {
+	home := t.TempDir()
+	const file = "folders.json"
+	first, err := Lock(home, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer first.Close()
+	if err := Store(home, file, []byte("[]")); err != nil {
+		t.Fatal(err)
+	}
+	if other, err := Lock(home, file); err == nil {
+		other.Close()
+		t.Fatal("two sessions held the lock")
+	}
+	if err := first.Close(); err != nil {
+		t.Fatal(err)
+	}
+	next, err := Lock(home, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	next.Close()
+}

@@ -512,7 +512,12 @@ func (a *app) key(k *tcell.EventKey) {
 				if a.inspect(file.Path).err != nil {
 					return
 				}
+				if a.server.router && !strings.EqualFold(filepath.Ext(file.Path), ".gguf") {
+					a.notice = "Router needs a .gguf folder. Use chat mode for Ollama blobs."
+					return
+				}
 				a.cfg.model = file.Path
+				a.cfg.modelChosen = true
 				a.library.selected = file
 				a.back()
 			} else {
@@ -608,7 +613,7 @@ func (a *app) modelName() string {
 			return a.state.models[0]
 		}
 		if a.server.router {
-			return "Router / Choose a model after start (2)"
+			return "Router / " + homeLabel(a.cfg.routerDir(), a.home)
 		}
 		if a.server.remote {
 			return "Remote API"

@@ -33,6 +33,7 @@ type libraryUI struct {
 }
 
 func (l *libraryUI) load(home string) {
+	l.saved, l.readErr = nil, nil
 	if home == "" {
 		return
 	}
@@ -99,7 +100,7 @@ func (a *app) fileIndex(path string) int {
 	}
 	return slices.IndexFunc(a.files, func(m engine.Model) bool {
 		other, err := os.Stat(m.Path)
-		return err == nil && os.SameFile(st, other)
+		return err == nil && engine.SameModel(path, m.Path, st, other)
 	})
 }
 
@@ -118,9 +119,11 @@ func (a *app) scanned(c engine.Catalog) {
 		// Explicit --model and O selections can be outside the search roots.
 		if path, err := engine.ModelPath(a.cfg.model); err == nil {
 			a.files = append([]engine.Model{{Path: path, Name: filepath.Base(path), Source: "File"}}, a.files...)
+			idx = 0
 		}
 	}
 	if idx < 0 {
+		a.cfg.modelChosen = false
 		idx = 0
 	}
 	if a.view != apiModelsView {
@@ -143,11 +146,53 @@ func (a *app) openFolders() {
 	a.notice = ""
 }
 
-func (a *app) saveFolders(paths []string) bool {
+// Apply just the requested edit to the current file, not a stale UI snapshot.
+func (a *app) editFolder(path string, add bool) bool {
+	lock, err := profile.Lock(a.home, foldersFile)
+	if err != nil {
+		a.notice = err.Error()
+		return false
+	}
+	defer lock.Close()
 	l := &a.library
-	if l.readErr != nil {
+	var current libraryUI
+	current.load(a.home)
+	if current.readErr != nil {
 		a.notice = "Fix folders.json before editing"
 		return false
+	}
+	l.readErr = nil
+	if !slices.Equal(l.saved, current.saved) {
+		l.saved = current.saved
+		l.index = min(l.index, len(a.roots()))
+		l.changed = true
+	}
+	paths := slices.Clone(l.saved)
+	if add {
+		st, err := os.Stat(path)
+		if err != nil {
+			a.notice = err.Error()
+			return false
+		}
+		if !st.IsDir() {
+			a.notice = "Choose a folder, not a file."
+			return false
+		}
+		for _, root := range a.roots() {
+			info, e := os.Stat(root.Path)
+			if path == root.Path || (e == nil && os.SameFile(info, st)) {
+				a.notice = "Folder already included."
+				return false
+			}
+		}
+		paths = append(paths, path)
+	} else {
+		idx := slices.Index(paths, path)
+		if idx < 0 {
+			a.notice = "Folder already unlinked."
+			return false
+		}
+		paths = slices.Delete(paths, idx, idx+1)
 	}
 	data, err := json.MarshalIndent(paths, "", "  ")
 	if err == nil {
@@ -168,23 +213,7 @@ func (a *app) addFolder() {
 		a.notice = err.Error()
 		return
 	}
-	st, err := os.Stat(path)
-	if err != nil {
-		a.notice = err.Error()
-		return
-	}
-	if !st.IsDir() {
-		a.notice = "Choose a folder, not a file."
-		return
-	}
-	for _, root := range a.roots() {
-		info, e := os.Stat(root.Path)
-		if path == root.Path || (e == nil && os.SameFile(info, st)) {
-			a.notice = "Folder already included."
-			return
-		}
-	}
-	if a.saveFolders(append(slices.Clone(a.library.saved), path)) {
+	if a.editFolder(path, true) {
 		a.input.clear()
 		a.view = foldersView
 		a.library.index = len(a.cfg.extraDirs) + len(a.library.saved)
@@ -211,7 +240,7 @@ func (a *app) folderKey(k *tcell.EventKey) {
 	if l.removing {
 		l.removing = false
 		if k.Rune() == 'y' || k.Rune() == 'Y' {
-			if a.saveFolders(slices.Delete(slices.Clone(l.saved), saved, saved+1)) {
+			if a.editFolder(l.saved[saved], false) {
 				l.index = max(0, l.index-1)
 				a.notice = "Folder unlinked. Files unchanged."
 			}
